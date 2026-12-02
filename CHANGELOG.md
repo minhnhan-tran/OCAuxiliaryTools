@@ -4,6 +4,11 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.37.2] — 2026-12-02
+
+### Fixed
+- Linux workflow: the AppImage rename added in 1.37.1 was indented one space too little, which ended the `run: |` block and made `ubuntu.yml` invalid, so no Linux job ran at all. Re-indented; the file now parses with the rename inside the step.
+
 ## [1.37.1] — 2026-12-02
 
 ### Fixed
