@@ -61,7 +61,7 @@
        <item row="0" column="1">
         <widget class="QLabel" name="lblOCAT">
          <property name="text">
-          <string>OC Auxiliary Tools</string>
+          <string>HackinMac Tool</string>
          </property>
         </widget>
        </item>

@@ -4,6 +4,12 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.37.0] — 2026-12-02
+
+### Changed
+- Renamed the application to **HackinMac Tool** (`HackinMac Tool.app` / `HackinMac Tool.exe`, Linux `HackinMacTool` with desktop name `HackinMac Tool`, About dialog, start page, menu/help entries, and macOS `Info.plist` display/bundle name). Keeps the existing `~/.config/OCAuxiliaryTools/` settings path, `z.OC-Auxiliary-Tools` macOS bundle identifier, and release asset names (`OCAT_Mac.dmg`) so existing configs and in-app self-updates from 1.36.x continue to work.
+- **File > New Window**: now launches `QCoreApplication::applicationFilePath()` instead of hardcoding `/OCAuxiliaryTools`.
+
 ## [1.36.8] — 2026-11-15
 
 ### Fixed

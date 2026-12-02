@@ -11,7 +11,12 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 
 CONFIG += c++11
-TARGET= OCAuxiliaryTools
+unix:!macx {
+    TARGET = HackinMacTool
+} else {
+    TARGET = "HackinMac Tool"
+}
+macx: QMAKE_INFO_PLIST = $$PWD/Info.plist
 
 unix:!macx:{
 

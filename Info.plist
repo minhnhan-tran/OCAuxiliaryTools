@@ -12,7 +12,7 @@
                 <key>CFBundleTypeIconFile</key>
                 <string>Icon.icns</string>
                 <key>CFBundleTypeName</key>
-                <string>OCAT Document</string>
+                <string>HackinMac Tool Document</string>
                 <key>CFBundleTypeRole</key>
                 <string>Editor</string>
                 <key>LSHandlerRank</key>
@@ -25,8 +25,12 @@
                 <string>Document</string>
             </dict>
         </array>
+        <key>CFBundleDisplayName</key>
+        <string>HackinMac Tool</string>
         <key>CFBundleExecutable</key>
-        <string>OCAuxiliaryTools</string>
+        <string>HackinMac Tool</string>
+        <key>CFBundleName</key>
+        <string>HackinMac Tool</string>
         <key>CFBundleIconFile</key>
         <string>Icon.icns</string>
         <key>CFBundleIdentifier</key>

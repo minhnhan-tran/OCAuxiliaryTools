@@ -1959,8 +1959,8 @@ Note 2 : While this quirk can increase GPU PCI BAR sizes, this will not work on 
     </message>
     <message>
         <location filename="mainwindow.ui" line="12125"/>
-        <source>OCAuxiliaryTools Documentation</source>
-        <translation>OCAuxiliaryTools 文档</translation>
+        <source>HackinMac Tool Documentation</source>
+        <translation>HackinMac Tool 文档</translation>
     </message>
     <message>
         <location filename="mainwindow.ui" line="12159"/>
@@ -2020,8 +2020,8 @@ Note 2 : While this quirk can increase GPU PCI BAR sizes, this will not work on 
     </message>
     <message>
         <location filename="mainwindow.ui" line="12093"/>
-        <source>OCAuxiliaryTools  Documentation</source>
-        <translation>OCAuxiliaryTools 文档</translation>
+        <source>HackinMac Tool Documentation</source>
+        <translation>HackinMac Tool 文档</translation>
     </message>
     <message>
         <location filename="mainwindow.ui" line="12101"/>
@@ -4957,7 +4957,7 @@ A continuously updated variable list can be found in a corresponding document: N
     </message>
     <message>
         <location filename="aboutdialog.ui" line="64"/>
-        <source>OC Auxiliary Tools</source>
+        <source>HackinMac Tool</source>
         <translation></translation>
     </message>
     <message>

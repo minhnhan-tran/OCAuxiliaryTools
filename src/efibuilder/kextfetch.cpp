@@ -34,7 +34,7 @@ struct Http {
   QByteArray get(const QUrl& url, QString* err) {
     QNetworkRequest rq(url);
     rq.setAttribute(QNetworkRequest::FollowRedirectsAttribute, true);
-    rq.setRawHeader("User-Agent", "OCAuxiliaryTools-EFIBuilder");
+    rq.setRawHeader("User-Agent", "HackinMacTool-EFIBuilder");
     if (!opt.token.isEmpty() && url.host() == "api.github.com")
       rq.setRawHeader("Authorization", ("token " + opt.token).toUtf8());
     QNetworkReply* rep = nam.get(rq);

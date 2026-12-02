@@ -21,9 +21,9 @@ IDI_ICON1 ICON DISCARDABLE "my.ico"
     "" VALUE "FileDescription", "" VALUE "FileVersion",
     "OCAT - 2022\0" VALUE "ProductVersion",
     "OCAT - 2022\0" VALUE "LegalCopyright", "\0" VALUE "LegalTrademarks",
-    "" VALUE "OriginalFilename", "OCAT\0" VALUE "ProductName",
-    "OCAT" VALUE "InternalName",
-    "OCAT\0" END END
+    "" VALUE "OriginalFilename", "HackinMac Tool.exe\0" VALUE "ProductName",
+    "HackinMac Tool" VALUE "InternalName",
+    "HackinMac Tool\0" END END
 
         BLOCK "VarFileInfo" BEGIN VALUE "Translation",
     0x804, 1200 END END

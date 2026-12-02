@@ -17,7 +17,7 @@ function Main() {
 
     New-Item -ItemType Directory $archiveName
     # 拷贝exe
-    Copy-Item bin\release\$targetName $archiveName\
+    Copy-Item "bin\release\$targetName" "$archiveName\"
     
     # 拷贝额外的文件：主要用于网络访问
     Copy-Item ExtBin\*.dll $archiveName\
@@ -30,7 +30,7 @@ function Main() {
     Copy-Item Database $archiveName\Database -recurse
     
     # 拷贝依赖
-    windeployqt --qmldir . --plugindir $archiveName\plugins --no-translations --compiler-runtime $archiveName\$targetName
+    windeployqt --qmldir . --plugindir "$archiveName\plugins" --no-translations --compiler-runtime "$archiveName\$targetName"
     # 删除不必要的文件
     $excludeList = @("*.qmlc", "*.ilk", "*.exp", "*.lib", "*.pdb")
     Remove-Item -Path $archiveName -Include $excludeList -Recurse -Force

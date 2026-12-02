@@ -26,7 +26,7 @@ jobs:
         qt_arch: [clang_64]
         
     env:
-      targetName: OCAuxiliaryTools
+      targetName: "HackinMac Tool"
       VERSION: Mac10.12 and below
       orgName: OCAT
       
@@ -54,7 +54,7 @@ jobs:
       # package: bundle Qt + Database, ad-hoc sign, build the dmg (see scripts/package-macos.sh)
       - name: package
         run: |
-          sh scripts/package-macos.sh bin/release/${targetName}.app bin/release/${targetName}.dmg
+          sh scripts/package-macos.sh "bin/release/${targetName}.app" "bin/release/${targetName}.dmg"
 
       # 上传artifacts          
       - uses: actions/upload-artifact@v4

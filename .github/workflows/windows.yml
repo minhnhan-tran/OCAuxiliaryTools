@@ -34,7 +34,7 @@ jobs:
             qt_arch_install: msvc2019_64          
           
     env:
-      targetName: OCAuxiliaryTools.exe
+      targetName: "HackinMac Tool.exe"
       VERSION: Win64
       orgName: OCAT
       
@@ -83,7 +83,7 @@ jobs:
           msvcArch: ${{ matrix.msvc_arch }}          
         shell: pwsh
         run: |
-          & scripts\windows-publish.ps1 ${env:archiveName} ${env:targetName}
+          & scripts\windows-publish.ps1 "${env:archiveName}" "${env:targetName}"
           # 记录packageName给后续step
            $name = ${env:archiveName}
            echo "::set-output name=packageName::$name"       

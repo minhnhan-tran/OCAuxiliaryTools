@@ -5168,7 +5168,7 @@ void MainWindow::init_FileMenu() {
   // Recent Open
   QCoreApplication::setOrganizationName("ic005k");
   QCoreApplication::setOrganizationDomain("github.com/ic005k");
-  QCoreApplication::setApplicationName("OC Auxiliary Tools");
+  QCoreApplication::setApplicationName("HackinMac Tool");
   m_recentFiles = new RecentFiles(this);
   // m_recentFiles->attachToMenuAfterItem(ui->menuFile, tr("Save As..."),
   //                                     SLOT(recentOpen(QString)));
@@ -6979,7 +6979,7 @@ void MainWindow::on_table_dp_del_cellDoubleClicked(int row, int column) {
 }
 
 void MainWindow::on_actionNewWindow_triggered() {
-  QString path = strAppExePath + "/OCAuxiliaryTools";
+  QString path = QCoreApplication::applicationFilePath();
   QStringList arguments;
   QString fn = "";
   arguments << fn;

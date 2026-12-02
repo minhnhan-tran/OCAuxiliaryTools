@@ -12459,7 +12459,7 @@ QToolBar {border:none;}</string>
   </action>
   <action name="actionOCAuxiliaryToolsDoc">
    <property name="text">
-    <string>OCAuxiliaryTools  Documentation</string>
+    <string>HackinMac Tool Documentation</string>
    </property>
    <property name="visible">
     <bool>false</bool>
@@ -12491,7 +12491,7 @@ QToolBar {border:none;}</string>
   </action>
   <action name="actionDocumentation">
    <property name="text">
-    <string>OCAuxiliaryTools Documentation</string>
+    <string>HackinMac Tool Documentation</string>
    </property>
   </action>
   <action name="actionMove_Up">

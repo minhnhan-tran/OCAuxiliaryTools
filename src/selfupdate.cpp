@@ -353,7 +353,7 @@ void SelfUpdater::start(const SelfUpdate::Release& rel) {
 
   QNetworkRequest req{QUrl(rel_.url)};
   req.setAttribute(QNetworkRequest::FollowRedirectsAttribute, true);
-  req.setRawHeader("User-Agent", QByteArray("OCAuxiliaryTools/") + CurVersion.toUtf8());
+  req.setRawHeader("User-Agent", QByteArray("HackinMacTool/") + CurVersion.toUtf8());
   reply_ = nam_.get(req);
 
   progress_ = new QProgressDialog(tr("Downloading %1 ...").arg(rel_.name), tr("Cancel"), 0,

@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=OCAuxiliaryTools
-Exec=OCAuxiliaryTools
+Name=HackinMac Tool
+Exec=HackinMacTool
 Icon=icon
-Comment=OCAuxiliaryTools
+Comment=HackinMac Tool
 Categories=Application;
 Terminal=true

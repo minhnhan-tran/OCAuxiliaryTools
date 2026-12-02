@@ -16,7 +16,7 @@ HomePage::HomePage(QWidget* parent) : QWidget(parent) {
   auto* top = new QVBoxLayout(this);
   top->setContentsMargins(24, 18, 24, 18);
 
-  auto* title = new QLabel(tr("OpenCore Auxiliary Tools"));
+  auto* title = new QLabel(tr("HackinMac Tool"));
   QFont f = title->font();
   f.setPointSize(f.pointSize() + 8);
   f.setBold(true);

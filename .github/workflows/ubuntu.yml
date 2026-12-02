@@ -30,7 +30,7 @@ jobs:
         qt_arch: [gcc_64]
         
     env:
-        targetName: OCAuxiliaryTools
+        targetName: HackinMacTool
         VERSION: Linux
         orgName: OCAT
       
