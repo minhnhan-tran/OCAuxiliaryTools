@@ -82,6 +82,14 @@ jobs:
          
          export VERSION # linuxdeployqt uses this for naming the file
          ./linuxdeployqt-continuous-x86_64.AppImage bin/release/${targetName} -unsupported-allow-new-glibc -appimage
+        # linuxdeployqt names the file after the .desktop Name ("HackinMac Tool" -> HackinMac_Tool-...);
+        # the artifact / release steps below expect ${targetName}-${VERSION}-x86_64.AppImage.
+        OUT="${targetName}-${VERSION}-x86_64.AppImage"
+        if [ ! -f "$OUT" ]; then
+          GOT=$(ls -t ./*-"${VERSION}"-x86_64.AppImage 2>/dev/null | head -1)
+          [ -n "$GOT" ] && mv -f "$GOT" "$OUT"
+        fi
+        ls -l "$OUT"
          #chmod +x ${{ env.targetName }}-${{ env.VERSION }}-x86_64.AppImage
          
          

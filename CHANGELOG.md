@@ -4,6 +4,11 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.37.1] — 2026-12-02
+
+### Fixed
+- Linux workflow: after the rename to HackinMac Tool, linuxdeployqt named the AppImage after the desktop entry (`HackinMac_Tool-Linux-x86_64.AppImage`) while the artifact and release steps looked for `HackinMacTool-Linux-x86_64.AppImage`, so the Linux package was not uploaded ("No files were found"). The workflow now renames the file it produced to the expected name before those steps.
+
 ## [1.37.0] — 2026-12-02
 
 ### Changed
