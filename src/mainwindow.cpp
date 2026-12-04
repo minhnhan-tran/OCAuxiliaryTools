@@ -4192,41 +4192,36 @@ void MainWindow::mount_esp() {
 
 void MainWindow::readResultDiskInfo() {
   dlgMESP = new dlgMountESP(this);
+  dlgMESP->setAttribute(Qt::WA_DeleteOnClose);
   dlgMESP->setModal(true);
 
   int row = Reg.value("mesp", 0).toInt();
 
   dlgMESP->ui->listWidget->clear();
 
-  QTextEdit* textDiskInfo = new QTextEdit;
-  textDiskInfo->clear();
-  QString result = di->readAll();
-  textDiskInfo->append(result);
+  const QString result = QString::fromUtf8(di->readAllStandardOutput());
+  di->deleteLater();
+  di = nullptr;
 
-  QString str0, str1;
-  int count = textDiskInfo->document()->lineCount();
-  for (int i = 0; i < count; i++) {
-    str0 = textDiskInfo->document()->findBlockByNumber(i).text().trimmed();
-    QStringList strList = str0.simplified().split(" ");
-    if (strList.count() >= 5) {
-      if (strList.at(1).toUpper() == "EFI") {
-        QString strDisk = strList.at(strList.count() - 1).mid(0, 5);
-        QString strIDENTIFIER = strList.at(strList.count() - 1);
-        str1 = strList.at(strList.count() - 1);
-        str1 = str1.trimmed();
-        if (myDlgPreference->ui->chkShowVolName->isChecked()) {
-          str1 = str1 + " | " + mymethod->getVolForPartition(strIDENTIFIER) +
-                 " | " + mymethod->getDriverName(strDisk) + " | " +
-                 mymethod->getDriverVolInfo(strDisk);
-        } else {
-          str1 = str1 + " | " + mymethod->getVolForPartition(strIDENTIFIER) +
-                 " | " + mymethod->getDriverName(strDisk);
-        }
-        dlgMESP->ui->listWidget->addItem(new QListWidgetItem(str1));
-        // dlgMESP->ui->listWidget->setIconSize(QSize(30, 30));
-        // dlgMESP->ui->listWidget->addItem(
-        //    new QListWidgetItem(IconSet::icon(":/icon/espicon.png"), str1));
+  static const QRegularExpression diskRe("^(disk\\d+)");
+  const QStringList lines = result.split('\n');
+  for (const QString& rawLine : lines) {
+    const QString str0 = rawLine.trimmed();
+    const QStringList strList = str0.simplified().split(" ");
+    if (strList.count() >= 5 && strList.at(1).toUpper() == "EFI") {
+      const QString strIDENTIFIER = strList.at(strList.count() - 1).trimmed();
+      const QRegularExpressionMatch m = diskRe.match(strIDENTIFIER);
+      const QString strDisk = m.hasMatch() ? m.captured(1) : strIDENTIFIER.left(5);
+      QString str1 = strIDENTIFIER;
+      if (myDlgPreference->ui->chkShowVolName->isChecked()) {
+        str1 = str1 + " | " + mymethod->getVolForPartition(strIDENTIFIER) +
+               " | " + mymethod->getDriverName(strDisk) + " | " +
+               mymethod->getDriverVolInfo(strDisk);
+      } else {
+        str1 = str1 + " | " + mymethod->getVolForPartition(strIDENTIFIER) +
+               " | " + mymethod->getDriverName(strDisk);
       }
+      dlgMESP->ui->listWidget->addItem(new QListWidgetItem(str1));
     }
   }
 

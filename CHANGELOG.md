@@ -4,6 +4,13 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.37.4] — 2026-12-04
+
+### Fixed
+- **Mount ESP**: `Method::mount_esp_mac` no longer discards `osascript` / `diskutil` exit codes, error output, or script write errors; it now returns success/failure, stderr details, and whether the admin prompt was cancelled.
+- **Mount ESP**: `dlgMountESP::mountESP` now checks whether mounting succeeded and whether the partition actually has a mount point (`mountPointOf`) instead of silently dismissing the dialog on failure. On failure it refreshes partition states, keeps the dialog open, and displays the `diskutil`/`osascript` error.
+- **Mount ESP**: uses the actual mount point from `diskutil info` (handling duplicate `/Volumes/EFI 1` names and unnamed partitions), skips the redundant admin prompt when already mounted, warns instead of silently closing if `EFI/OC/config.plist` is missing when opening config, and guards against null selection and `disk10+` identifiers.
+
 ## [1.37.3] — 2026-12-04
 
 ### Fixed

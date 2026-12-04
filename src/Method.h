@@ -104,7 +104,8 @@ class Method : public QMainWindow {
 
   void writeLeftTableOnlyValue(QTableWidget *t0, QTableWidget *t);
   void kextPreset();
-  void mount_esp_mac(QString strEfiDisk);
+  bool mount_esp_mac(QString strEfiDisk, QString* error = nullptr,
+                     bool* canceled = nullptr);
   QString getDriverVolInfo(QString strDisk);
   void backupEFI();
   void init_PresetQuirks(QComboBox *comboBox, QString quirksFile);

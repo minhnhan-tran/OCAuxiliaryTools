@@ -1853,35 +1853,48 @@ void Method::kextPreset() {
   mw_one->dlgPresetValues->show();
 }
 
-void Method::mount_esp_mac(QString strEfiDisk) {
-  QString str5 = "diskutil mount " + strEfiDisk;
-  QString str_ex = "do shell script " +
-                   QString::fromLatin1("\"%1\"").arg(str5) +
-                   " with administrator privileges";
+bool Method::mount_esp_mac(QString strEfiDisk, QString* error, bool* canceled) {
+  if (error) error->clear();
+  if (canceled) *canceled = false;
 
-  QString fileName = mw_one->strConfigPath + "qtocc.applescript";
-  QFile fi(fileName);
-  if (fi.exists()) fi.remove();
-
-  QSaveFile file(fileName);
-  QString errorMessage;
-  if (file.open(QFile::WriteOnly | QFile::Text)) {
-    QTextStream out(&file);
-    out << str_ex;
-    if (!file.commit()) {
-      errorMessage =
-          tr("Cannot write file %1:\n%2.")
-              .arg(QDir::toNativeSeparators(fileName), file.errorString());
-    }
-  } else {
-    errorMessage =
-        tr("Cannot open file %1 for writing:\n%2.")
-            .arg(QDir::toNativeSeparators(fileName), file.errorString());
+  const QString disk = strEfiDisk.trimmed();
+  static const QRegularExpression diskRe("^disk\\d+s\\d+$");
+  if (!diskRe.match(disk).hasMatch()) {
+    if (error) *error = tr("Invalid disk identifier: %1").arg(strEfiDisk);
+    return false;
   }
 
-  QProcess* dm = new QProcess;
-  dm->execute("osascript", QStringList() << fileName);
-  delete dm;
+  const QString script =
+      QString("do shell script \"diskutil mount %1\" with administrator privileges")
+          .arg(disk);
+  QProcess dm;
+  dm.start("osascript", QStringList() << "-e" << script);
+  if (!dm.waitForStarted(5000)) {
+    if (error) *error = dm.errorString();
+    return false;
+  }
+  if (!dm.waitForFinished(-1)) {
+    if (error) *error = dm.errorString();
+    return false;
+  }
+
+  const QString errText = QString::fromUtf8(dm.readAllStandardError()).trimmed();
+  const QString outText = QString::fromUtf8(dm.readAllStandardOutput()).trimmed();
+  if (dm.exitStatus() != QProcess::NormalExit || dm.exitCode() != 0) {
+    if (canceled && (errText.contains("User canceled", Qt::CaseInsensitive) ||
+                     errText.contains("(-128)"))) {
+      *canceled = true;
+    }
+    if (error) {
+      QString msg = errText.isEmpty() ? outText : errText;
+      if (msg.isEmpty()) {
+        msg = tr("osascript exited with code %1").arg(dm.exitCode());
+      }
+      *error = msg;
+    }
+    return false;
+  }
+  return true;
 }
 
 QString Method::getDriverVolInfo(QString strDisk) {

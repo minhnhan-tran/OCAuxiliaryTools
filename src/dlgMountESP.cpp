@@ -121,32 +121,69 @@ void dlgMountESP::on_btnOpenEfiFolder_clicked() {
 }
 
 void dlgMountESP::mountESP(bool openConfig) {
-  if (ui->listWidget->count() == 0) return;
+  if (ui->listWidget->count() == 0 || !ui->listWidget->currentItem()) return;
 
   QSettings Reg(strIniFile, QSettings::IniFormat);
   Reg.setValue("mesp", ui->listWidget->currentRow());
 
-  QString str = ui->listWidget->currentItem()->text().trimmed();
-  QStringList strList = str.simplified().split("|");
-  QString strDisk;
-  if (strList.count() > 0) strDisk = strList.at(0);
-  strDisk = strDisk.trimmed();
-  mymethod->mount_esp_mac(strDisk);
+  const QString strDisk = diskOfRow(ui->listWidget->currentItem());
+  if (strDisk.isEmpty()) {
+    QMessageBox::warning(this, windowTitle(), tr("No partition selected."));
+    return;
+  }
 
-  QString str0 = strList.at(1);
-  QString str1 = str0.toLatin1();
-  QString str2 = str1.replace("?", "");
-  QString dirpath = "/Volumes/" + str2.trimmed() + "/EFI/";
-  qDebug() << dirpath;
-  QString dir = "file:" + dirpath;
+  QString mp = mountPointOf(strDisk);
+  if (mp.isEmpty()) {
+    QString err;
+    bool canceled = false;
+    if (!mymethod->mount_esp_mac(strDisk, &err, &canceled)) {
+      refreshStates();
+      if (!canceled) {
+        QMessageBox::warning(
+            this, windowTitle(),
+            err.isEmpty() ? tr("Failed to mount %1.").arg(strDisk)
+                          : tr("Failed to mount %1.\n\n%2").arg(strDisk, err));
+      }
+      return;
+    }
+#ifdef Q_OS_MAC
+    mp = mountPointOf(strDisk);
+    if (mp.isEmpty()) {
+      refreshStates();
+      QMessageBox::warning(
+          this, windowTitle(),
+          tr("Failed to mount %1.\n\nThe partition did not mount.").arg(strDisk));
+      return;
+    }
+#endif
+  }
+
+  refreshStates();
+  const QString efiDir =
+      !mp.isEmpty() ? (QFileInfo(mp + "/EFI").isDir() ? mp + "/EFI/" : mp + "/")
+                    : efiDirOf(ui->listWidget);
 
   if (openConfig) {
-    QString strConfig = dirpath + "OC/config.plist";
-    QFileInfo fi(strConfig.toLower());
-    if (fi.exists()) mw_one->openFile(strConfig);
-  } else if (QDesktopServices::openUrl(QUrl(dir, QUrl::TolerantMode))) {
+    QString strConfig = efiDir + "OC/config.plist";
+    if (!QFileInfo::exists(strConfig)) {
+      const QString lower = efiDir + "oc/config.plist";
+      if (QFileInfo::exists(lower)) strConfig = lower;
+    }
+    if (!QFileInfo::exists(strConfig)) {
+      QMessageBox::information(
+          this, windowTitle(),
+          tr("%1 is mounted at %2, but EFI/OC/config.plist was not found.")
+              .arg(strDisk, mp.isEmpty() ? efiDir : mp));
+      return;
+    }
+    mw_one->openFile(strConfig);
+  } else if (!QDesktopServices::openUrl(QUrl::fromLocalFile(efiDir))) {
+    QMessageBox::warning(
+        this, windowTitle(),
+        tr("%1 was mounted at %2, but could not open %3.")
+            .arg(strDisk, mp.isEmpty() ? efiDir : mp, efiDir));
+    return;
   }
 
   close();
-  delete this;
 }
