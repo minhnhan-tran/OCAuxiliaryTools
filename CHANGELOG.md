@@ -4,6 +4,11 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.37.3] — 2026-12-04
+
+### Fixed
+- Update dialog: replaced the non-scrolling `QMessageBox::warning` with a bounded, resizable `QDialog` containing a scrollable `QTextBrowser` so long release notes never push the Download and Cancel buttons off the bottom of the screen. Formats release-note Markdown (headings, bullet lists, inline code, bold text, links, horizontal rules) as HTML and displays the app icon, version transition, and local publish timestamp.
+
 ## [1.37.2] — 2026-12-02
 
 ### Fixed

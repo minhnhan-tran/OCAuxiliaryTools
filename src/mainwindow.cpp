@@ -27,9 +27,11 @@
 using namespace std;
 
 #include <QBuffer>
+#include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QSettings>
+#include <QTextBrowser>
 
 QString strAppName = "OCAuxiliaryTools";
 QString strIniFile =
@@ -6216,6 +6218,185 @@ QString MainWindow::getUrl(QVariantList list) {
   return Url;
 }
 
+namespace {
+QString inlineMarkdownToHtml(const QString& raw) {
+  QString out;
+  int pos = 0;
+  static const QRegularExpression linkRe(
+      "\\[([^\\]]+)\\]\\((https?://[^\\s)]+)\\)");
+  static const QRegularExpression boldRe("\\*\\*([^*]+)\\*\\*");
+
+  auto formatPlain = [&](const QString& segment) {
+    QString s = segment.toHtmlEscaped();
+    s.replace(linkRe, "<a href=\"\\2\">\\1</a>");
+    s.replace(boldRe, "<b>\\1</b>");
+    return s;
+  };
+
+  while (pos < raw.length()) {
+    const int tickStart = raw.indexOf('`', pos);
+    if (tickStart < 0) {
+      out += formatPlain(raw.mid(pos));
+      break;
+    }
+    const int tickEnd = raw.indexOf('`', tickStart + 1);
+    if (tickEnd < 0) {
+      out += formatPlain(raw.mid(pos));
+      break;
+    }
+    out += formatPlain(raw.mid(pos, tickStart - pos));
+    out += "<code>" + raw.mid(tickStart + 1, tickEnd - tickStart - 1).toHtmlEscaped() +
+           "</code>";
+    pos = tickEnd + 1;
+  }
+  return out;
+}
+
+QString releaseNotesToHtml(const QString& md, bool dark) {
+  const QString codeBg = dark ? "#2d323b" : "#eef1f5";
+  const QString hrColor = dark ? "#3f4652" : "#dcdfe6";
+  QString text = md;
+  text.replace("\r\n", "\n");
+  text.replace('\r', '\n');
+
+  const QStringList lines = text.split('\n');
+  QString body;
+  bool inList = false;
+  auto closeList = [&]() {
+    if (inList) {
+      body += "</ul>";
+      inList = false;
+    }
+  };
+
+  for (const QString& rawLine : lines) {
+    const QString line = rawLine.trimmed();
+    if (line.isEmpty()) {
+      closeList();
+      continue;
+    }
+    if (line == "---" || line == "***") {
+      closeList();
+      body += "<hr/>";
+      continue;
+    }
+    if (line.startsWith("### ")) {
+      closeList();
+      body += "<h4>" + inlineMarkdownToHtml(line.mid(4).trimmed()) + "</h4>";
+      continue;
+    }
+    if (line.startsWith("## ")) {
+      closeList();
+      body += "<h3>" + inlineMarkdownToHtml(line.mid(3).trimmed()) + "</h3>";
+      continue;
+    }
+    if (line.startsWith("# ")) {
+      closeList();
+      body += "<h2>" + inlineMarkdownToHtml(line.mid(2).trimmed()) + "</h2>";
+      continue;
+    }
+    if (line.startsWith("- ") || line.startsWith("* ")) {
+      if (!inList) {
+        body += "<ul>";
+        inList = true;
+      }
+      body += "<li>" + inlineMarkdownToHtml(line.mid(2).trimmed()) + "</li>";
+      continue;
+    }
+    closeList();
+    body += "<p>" + inlineMarkdownToHtml(line) + "</p>";
+  }
+  closeList();
+
+  return QString(
+             "<html><head><style>"
+             "body { line-height: 1.45; margin: 4px; }"
+             "h2, h3 { margin: 10px 0 4px 0; }"
+             "h4 { margin: 8px 0 3px 0; }"
+             "p { margin: 4px 0; }"
+             "ul { margin: 3px 0 6px 0; padding-left: 18px; }"
+             "li { margin: 2px 0; }"
+             "code { font-family: Menlo, Consolas, monospace; "
+             "background-color: %1; padding: 1px 4px; }"
+             "hr { border: 0; border-top: 1px solid %2; margin: 8px 0; }"
+             "</style></head><body>%3</body></html>")
+      .arg(codeBg, hrColor, body);
+}
+
+bool showUpdatePrompt(QWidget* parent, const QString& version,
+                      const QString& updateTime, const QString& releaseNote) {
+  QDialog dlg(parent);
+  dlg.setWindowTitle(MainWindow::tr("Update Check"));
+  dlg.setModal(true);
+
+  const QSize avail = QApplication::desktop()->availableGeometry(parent).size();
+  const int w = qMin(600, qMax(420, avail.width() * 85 / 100));
+  const int h = qMin(480, qMax(300, avail.height() * 85 / 100));
+  dlg.resize(w, h);
+  dlg.setMinimumSize(qMin(460, w), qMin(300, h));
+
+  auto* root = new QVBoxLayout(&dlg);
+  root->setContentsMargins(16, 16, 16, 14);
+  root->setSpacing(10);
+
+  auto* header = new QHBoxLayout();
+  header->setSpacing(12);
+  auto* iconLbl = new QLabel(&dlg);
+  iconLbl->setPixmap(QPixmap(":/icon.png")
+                         .scaled(48, 48, Qt::KeepAspectRatio,
+                                 Qt::SmoothTransformation));
+  iconLbl->setAlignment(Qt::AlignTop | Qt::AlignHCenter);
+  header->addWidget(iconLbl, 0, Qt::AlignTop);
+
+  auto* info = new QVBoxLayout();
+  info->setSpacing(3);
+  auto* titleLbl = new QLabel(MainWindow::tr("New version detected!"), &dlg);
+  QFont tf = titleLbl->font();
+  tf.setBold(true);
+  if (tf.pointSizeF() > 0) tf.setPointSizeF(tf.pointSizeF() + 2);
+  titleLbl->setFont(tf);
+  info->addWidget(titleLbl);
+
+  auto* verLbl = new QLabel(
+      MainWindow::tr("Version: ") + "V" + version + "   (V" + CurVersion +
+          QString::fromUtf8(" \xE2\x86\x92 V") + version + ")",
+      &dlg);
+  info->addWidget(verLbl);
+
+  const QDateTime dt = QDateTime::fromString(updateTime, Qt::ISODate);
+  const QString published =
+      dt.isValid() ? dt.toLocalTime().toString("yyyy-MM-dd HH:mm") : updateTime;
+  auto* dateLbl = new QLabel(MainWindow::tr("Published at: ") + published, &dlg);
+  info->addWidget(dateLbl);
+
+  header->addLayout(info, 1);
+  root->addLayout(header);
+
+  auto* notesLbl = new QLabel(MainWindow::tr("Release Notes: "), &dlg);
+  root->addWidget(notesLbl);
+
+  auto* notesView = new QTextBrowser(&dlg);
+  notesView->setReadOnly(true);
+  notesView->setOpenExternalLinks(true);
+  notesView->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+  const bool dark = dlg.palette().color(QPalette::Base).lightness() < 128;
+  notesView->setHtml(releaseNotesToHtml(releaseNote, dark));
+  root->addWidget(notesView, 1);
+
+  auto* box = new QDialogButtonBox(&dlg);
+  box->addButton(MainWindow::tr("Cancel"), QDialogButtonBox::RejectRole);
+  QPushButton* btnDownload =
+      box->addButton(MainWindow::tr("Download"), QDialogButtonBox::AcceptRole);
+  btnDownload->setDefault(true);
+  btnDownload->setAutoDefault(true);
+  QObject::connect(box, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+  QObject::connect(box, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+  root->addWidget(box);
+
+  return dlg.exec() == QDialog::Accepted;
+}
+}  // namespace
+
 int MainWindow::parse_UpdateJSON(QString str) {
   QJsonParseError err_rpt;
   QJsonDocument root_Doc = QJsonDocument::fromJson(str.toUtf8(), &err_rpt);
@@ -6254,30 +6435,15 @@ int MainWindow::parse_UpdateJSON(QString str) {
     updateRel_.notes = ReleaseNote;
 
     if (isNewerVersion(Verison, CurVersion) && Url != "") {
-      QString warningStr = tr("New version detected!") + "\n" +
-                           tr("Version: ") + "V" + Verison + "\n" +
-                           tr("Published at: ") + UpdateTime + "\n" +
-                           tr("Release Notes: ") + "\n" + ReleaseNote;
-
       if (ui->actionAutoChkUpdate->isChecked()) {
         ui->btnCheckUpdate->setIcon(IconSet::icon(":/icon/newver.png"));
         ui->btnCheckUpdate->setToolTip(tr("There is a new version"));
-
-        int ret = QMessageBox::warning(this, "", warningStr, tr("Download"),
-                                       tr("Cancel"));
-        if (ret == 0) {
+      }
+      if (ui->actionAutoChkUpdate->isChecked() || !autoCheckUpdate) {
+        if (showUpdatePrompt(this, Verison, UpdateTime, ReleaseNote)) {
           on_actionOnline_Download_Updates_triggered();
         }
-      } else {
-        if (!autoCheckUpdate) {
-          int ret = QMessageBox::warning(this, "", warningStr, tr("Download"),
-                                         tr("Cancel"));
-          if (ret == 0) {
-            on_actionOnline_Download_Updates_triggered();
-          }
-        }
       }
-
     } else {
       if (!autoCheckUpdate) {
         QMessageBox::information(
