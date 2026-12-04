@@ -22,6 +22,7 @@
         <file>icon-material/folder_open.svg</file>
         <file>icon-material/hard_drive.svg</file>
         <file>icon-material/history.svg</file>
+        <file>icon-material/home.svg</file>
         <file>icon-material/info.svg</file>
         <file>icon-material/memory.svg</file>
         <file>icon-material/new_releases.svg</file>
@@ -108,6 +109,8 @@
         <file>icon/undo0.png</file>
         <file>icon/opendir0.png</file>
         <file>icon/rp0.png</file>
+        <file>icon/home.png</file>
+        <file>icon/home0.png</file>
         <file>icon/savetip0.png</file>
         <file>icon/be.png</file>
         <file>icon/be0.png</file>

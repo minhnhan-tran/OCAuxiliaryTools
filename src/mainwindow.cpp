@@ -308,9 +308,11 @@ void MainWindow::showStartPage() {
     }
   }
   startPageOn_ = true;
+  startPage_->setHasOpenConfig(!SaveFileName.isEmpty());
   startPage_->setVisible(true);
   startPage_->raise();
   startPage_->refresh();
+  if (actionHome) actionHome->setChecked(true);
 }
 
 void MainWindow::hideStartPage() {
@@ -319,6 +321,7 @@ void MainWindow::hideStartPage() {
   startPage_->setVisible(false);
   for (QWidget* w : startPageHidden_) w->setVisible(true);
   startPageHidden_.clear();
+  if (actionHome) actionHome->setChecked(false);
 }
 
 void MainWindow::openSipCalc() {
@@ -5090,6 +5093,7 @@ void MainWindow::init_ToolBarIcon() {
 
   if (Theme::isDark(red)) {
     btn0->setIcon(IconSet::icon(":/icon/rp0.png"));
+    if (actionHome) actionHome->setIcon(IconSet::icon(":/icon/home0.png"));
     if (actionBuildEfi) actionBuildEfi->setIcon(IconSet::icon(":/icon/efi0.png"));
     if (actionPostCheck) actionPostCheck->setIcon(IconSet::icon(":/icon/postcheck0.png"));
     if (actionUsbMapBtn) actionUsbMapBtn->setIcon(IconSet::icon(":/icon/usbmap0.png"));
@@ -5109,6 +5113,7 @@ void MainWindow::init_ToolBarIcon() {
     btnClear->setIcon(IconSet::icon(":/icon/c0.png"));
   } else {
     btn0->setIcon(IconSet::icon(":/icon/rp.png"));
+    if (actionHome) actionHome->setIcon(IconSet::icon(":/icon/home.png"));
     if (actionBuildEfi) actionBuildEfi->setIcon(IconSet::icon(":/icon/efi.png"));
     if (actionPostCheck) actionPostCheck->setIcon(IconSet::icon(":/icon/postcheck.png"));
     if (actionUsbMapBtn) actionUsbMapBtn->setIcon(IconSet::icon(":/icon/usbmap.png"));
@@ -5161,6 +5166,19 @@ void MainWindow::init_FileMenu() {
   QWidget* spacer = new QWidget(this);
   spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
   ui->toolBar->addWidget(spacer);
+
+  // Home (System Information) — placed on the left of Open Recent
+  actionHome = new QAction(tr("Home"), this);
+  actionHome->setToolTip(tr("Show this computer info"));
+  actionHome->setIcon(IconSet::icon(Theme::icon("home", red)));
+  actionHome->setIconVisibleInMenu(false);
+  actionHome->setCheckable(true);
+  actionHome->setChecked(startPageOn_);
+  connect(actionHome, &QAction::triggered, this, [this] {
+    if (startPageOn_) hideStartPage();
+    else showStartPage();
+  });
+  ui->toolBar->addAction(actionHome);
 
   // Recent Open
   QCoreApplication::setOrganizationName("ic005k");

@@ -1046,6 +1046,7 @@ class MainWindow : public QMainWindow {
   void openSipCalc();
   void showStartPage();
   void hideStartPage();
+  QAction* actionHome = nullptr;
   QAction* actionBuildEfi = nullptr;
   QAction* actionPostCheck = nullptr;
   QAction* actionUsbMapBtn = nullptr;

@@ -4,6 +4,11 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.38.0] — 2026-12-04
+
+### Added
+- **Home toolbar button**: added a checkable **Home** button immediately to the left of **Open Recent...** (`btn0`) to toggle the computer info (`HomePage`) view from anywhere in the editor, with classic light/dark (`icon/home.png`, `icon/home0.png`) and Material (`icon-material/home.svg`) icons and an accurate subtitle when a `config.plist` is already open.
+
 ## [1.37.4] — 2026-12-04
 
 ### Fixed

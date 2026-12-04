@@ -55,7 +55,8 @@ inline const QHash<QString, Spec>& specs() {
       {"postcheck", {"fact_check", nullptr}}, {"usbmap", {"usb", nullptr}},
       {"macosinstall", {"install_desktop", nullptr}},
       {"be", {"backup", nullptr}},          {"c", {"clear_all", nullptr}},
-      {"rp", {"history", nullptr}},         {"ok", {"check_circle", "#3fb950"}},
+      {"rp", {"history", nullptr}},         {"home", {"home", nullptr}},
+      {"ok", {"check_circle", "#3fb950"}},
       {"no", {"cancel", "#e5534b"}},        {"newver", {"new_releases", "#f0883e"}},
       // left sidebar: ACPI, Booter, DeviceProperties, Kernel, Misc, NVRAM, PlatformInfo, UEFI
       {"m1", {"developer_board", nullptr}}, {"m2", {"rocket_launch", nullptr}},

@@ -17,6 +17,7 @@ class HomePage : public QWidget {
   explicit HomePage(QWidget* parent = nullptr);
   ~HomePage() override;
   void refresh();  // re-run the probes in a worker thread
+  void setHasOpenConfig(bool open);
 
  signals:
   void openRequested();
@@ -27,6 +28,7 @@ class HomePage : public QWidget {
   QString asText() const;
 
   QTreeWidget* tree_ = nullptr;
+  QLabel* sub_ = nullptr;
   QLabel* lblStatus_ = nullptr;
   QPushButton* btnRefresh_ = nullptr;
   SysInfoCollector* worker_ = nullptr;

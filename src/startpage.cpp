@@ -23,9 +23,9 @@ HomePage::HomePage(QWidget* parent) : QWidget(parent) {
   title->setFont(f);
   top->addWidget(title);
 
-  auto* sub = new QLabel(tr("No config.plist is open. This is the computer you are running on."));
-  sub->setWordWrap(true);
-  top->addWidget(sub);
+  sub_ = new QLabel(tr("No config.plist is open. This is the computer you are running on."));
+  sub_->setWordWrap(true);
+  top->addWidget(sub_);
 
   tree_ = new QTreeWidget;
   tree_->setColumnCount(2);
@@ -69,6 +69,12 @@ HomePage::~HomePage() {
       worker_->wait(1000);
     }
   }
+}
+
+void HomePage::setHasOpenConfig(bool open) {
+  if (!sub_) return;
+  sub_->setText(open ? tr("This is the computer you are running on.")
+                     : tr("No config.plist is open. This is the computer you are running on."));
 }
 
 void HomePage::refresh() {
