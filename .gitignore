@@ -1,18 +1,19 @@
 
-bin/debug/OCAuxiliaryTools.app/Contents/Info.plist
-bin/debug/OCAuxiliaryTools.app/Contents/MacOS/OCAuxiliaryTools
-bin/debug/OCAuxiliaryTools.app/Contents/PkgInfo
-bin/debug/OCAuxiliaryTools.app/Contents/Resources/empty.lproj
-bin/debug/OCAuxiliaryTools.app/Contents/Resources/Icon.icns
-OCAuxiliaryTools.pro.user
+bin/debug/HackinMac Tool.app/Contents/Info.plist
+bin/debug/HackinMac Tool.app/Contents/MacOS/HackinMac Tool
+bin/debug/HackinMac Tool.app/Contents/PkgInfo
+bin/debug/HackinMac Tool.app/Contents/Resources/empty.lproj
+bin/debug/HackinMac Tool.app/Contents/Resources/Icon.icns
+*.pro.user
 .github/.DS_Store
 .DS_Store
-bin/release/OCAuxiliaryTools.app/Contents/Info.plist
-bin/release/OCAuxiliaryTools.app/Contents/MacOS/OCAuxiliaryTools
-bin/release/OCAuxiliaryTools.app/Contents/PkgInfo
-bin/release/OCAuxiliaryTools.app/Contents/Resources/empty.lproj
-bin/release/OCAuxiliaryTools.app/Contents/Resources/Icon.icns
-bin/release/OCAuxiliaryTools
+bin/release/HackinMac Tool.app/Contents/Info.plist
+bin/release/HackinMac Tool.app/Contents/MacOS/HackinMac Tool
+bin/release/HackinMac Tool.app/Contents/PkgInfo
+bin/release/HackinMac Tool.app/Contents/Resources/empty.lproj
+bin/release/HackinMac Tool.app/Contents/Resources/Icon.icns
+bin/release/HackinMac Tool
+bin/release/HackinMacTool
 ._*
 .DS_Store
 

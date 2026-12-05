@@ -1,4 +1,4 @@
-# OpenCore Auxiliary Tools (OCAT) — extended fork
+# HackinMac Tool — extended fork
 
 ![OCAT main window](docs/screenshots/main.png)
 
@@ -8,7 +8,7 @@ A cross-platform (macOS / Windows / Linux) Qt GUI editor for OpenCore `config.pl
 
 ## About
 
-OpenCore Auxiliary Tools is a GUI-based configurator for editing `config.plist` files for Acidanthera's OpenCore boot manager.
+HackinMac Tool is a GUI-based configurator for editing `config.plist` files for Acidanthera's OpenCore boot manager.
 
 Unlike other configurators, OCAT doesn't break the config when the OpenCore developers add new features or keys to the config structure. It adapts and shows them in the interface automatically.
 

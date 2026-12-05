@@ -140,7 +140,7 @@ void AutoUpdateDialog::startUpdate() {
       txtEdit->append("hdiutil mount -mountpoint /Volumes/ocat " + strZip);
       txtEdit->append(
           "cp -R -p -f "
-          "/Volumes/ocat/OCAuxiliaryTools.app/. " +
+          "\"/Volumes/ocat/HackinMac Tool.app/.\" " +
           strTarget);
 
       txtEdit->append("hdiutil eject /Volumes/ocat");
@@ -149,7 +149,7 @@ void AutoUpdateDialog::startUpdate() {
       txtEdit->append("hdiutil mount -mountpoint /Volumes/ocat1012 " + strZip);
       txtEdit->append(
           "cp -R -p -f "
-          "/Volumes/ocat1012/OCAuxiliaryTools.app/. " +
+          "\"/Volumes/ocat1012/HackinMac Tool.app/.\" " +
           strTarget);
 
       txtEdit->append("hdiutil eject /Volumes/ocat1012");

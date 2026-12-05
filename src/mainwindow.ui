@@ -12179,7 +12179,7 @@ Enable this option to be able to see all the boot options when having multiple d
     <property name="title">
      <string>Help</string>
     </property>
-    <addaction name="actionOCAuxiliaryToolsDoc"/>
+    <addaction name="actionHackinMacToolDoc"/>
     <addaction name="actionDocumentation"/>
     <addaction name="separator"/>
     <addaction name="btnHelp"/>
@@ -12457,7 +12457,7 @@ QToolBar {border:none;}</string>
     <string>Edit Preset</string>
    </property>
   </action>
-  <action name="actionOCAuxiliaryToolsDoc">
+  <action name="actionHackinMacToolDoc">
    <property name="text">
     <string>HackinMac Tool Documentation</string>
    </property>

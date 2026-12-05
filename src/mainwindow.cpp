@@ -33,9 +33,25 @@ using namespace std;
 #include <QSettings>
 #include <QTextBrowser>
 
-QString strAppName = "OCAuxiliaryTools";
-QString strIniFile =
-    QDir::homePath() + "/.config/" + strAppName + "/" + strAppName + ".ini";
+QString strAppName = "HackinMac Tool";
+namespace {
+QString initAppIniFile() {
+  const QString newDir = QDir::homePath() + "/.config/" + strAppName;
+  const QString newIni = newDir + "/" + strAppName + ".ini";
+  const QString oldDir = QDir::homePath() + "/.config/OCAuxiliaryTools";
+  const QString oldIni = oldDir + "/OCAuxiliaryTools.ini";
+  if (!QFile::exists(newIni) && QFile::exists(oldIni)) {
+    QDir().mkpath(newDir);
+    QFile::copy(oldIni, newIni);
+    const QString oldKext = oldDir + "/KextUrl.txt";
+    const QString newKext = newDir + "/KextUrl.txt";
+    if (!QFile::exists(newKext) && QFile::exists(oldKext))
+      QFile::copy(oldKext, newKext);
+  }
+  return newIni;
+}
+}  // namespace
+QString strIniFile = initAppIniFile();
 QSettings Reg(strIniFile, QSettings::IniFormat);
 QString PlistFileName, SaveFileName, strAppExePath;
 QVector<QString> openFileLists;
@@ -9171,7 +9187,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* event) {
 }
 
 void MainWindow::on_actionBug_Report_triggered() {
-  QUrl url(QString("https://github.com/ic005k/" + strAppName + "/issues"));
+  QUrl url(QString("https://github.com/ic005k/OCAuxiliaryTools/issues"));
   QDesktopServices::openUrl(url);
 }
 
@@ -10217,7 +10233,7 @@ void MainWindow::on_table_nv_add0_itemClicked(QTableWidgetItem* item) {
 
 void MainWindow::on_btnKextPreset_clicked() { mymethod->kextPreset(); }
 
-void MainWindow::on_actionOCAuxiliaryToolsDoc_triggered() {
+void MainWindow::on_actionHackinMacToolDoc_triggered() {
   QUrl url(
       QString("https://github.com/5T33Z0/OC-Little-Translated/blob/main/"
               "D_Updating_OpenCore/README.md"));
@@ -10291,11 +10307,11 @@ void MainWindow::on_actionPreferences_triggered() {
 
 void MainWindow::on_actionDocumentation_triggered() {
   if (!zh_cn) {
-    QUrl url_en(QString("https://github.com/ic005k/" + strAppName +
+    QUrl url_en(QString("https://github.com/ic005k/OCAuxiliaryTools"
                         "/blob/master/READMe.md"));
     QDesktopServices::openUrl(url_en);
   } else {
-    QUrl url_cn(QString("https://github.com/ic005k/" + strAppName +
+    QUrl url_cn(QString("https://github.com/ic005k/OCAuxiliaryTools"
                         "/blob/master/READMe.md"));
     QDesktopServices::openUrl(url_cn);
   }

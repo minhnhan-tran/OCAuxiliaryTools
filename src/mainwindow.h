@@ -942,7 +942,7 @@ class MainWindow : public QMainWindow {
 
   void on_btnKextPreset_clicked();
 
-  void on_actionOCAuxiliaryToolsDoc_triggered();
+  void on_actionHackinMacToolDoc_triggered();
 
   void on_actionBackup_EFI_triggered();
 

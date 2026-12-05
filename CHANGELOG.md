@@ -4,6 +4,11 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.38.7] — 2026-12-05
+
+### Changed
+- **Rename remaining `OCAuxiliaryTools` references to `HackinMac Tool`**: updated `strAppName` (with automatic migration from `~/.config/OCAuxiliaryTools/` to `~/.config/HackinMac Tool/`), the Preferences `KextUrl.txt` path label, the legacy macOS auto-update bundle paths in `AutoUpdateDialog`, the Help doc action name, `.gitignore`, `READMe.md`, and `Database/` instructions, while keeping GitHub repo URLs (`ic005k/OCAuxiliaryTools`, `minhnhan-tran/OCAuxiliaryTools`) and `CFBundleIdentifier` (`z.OC-Auxiliary-Tools`) intact for link and self-update compatibility.
+
 ## [1.38.6] — 2026-12-05
 
 ### Fixed

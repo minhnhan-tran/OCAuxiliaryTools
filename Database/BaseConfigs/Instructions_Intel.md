@@ -3,7 +3,7 @@
 This section includes OpenCore configs for Intel CPUs based on the work of **Gabriel Luchina** who took a lot of time and effort to create EFI folders with configs for each CPU Family listed in Dortania's OpenCore install Guide. I took his base configs and modified them so they work out of the box (hopefully).
 
 ## New approach: generating EFIs from `config.plist`
-Instead of downloading pre-configured and possibly outdated OpenCore EFI folders from the net or github, you can use OpenCore Auxiliary Tools (OCAT) to generate the whole EFI folder based on the config included in the App's Database. This way, you always have the latest version of OpenCore, the config, kexts and drivers.
+Instead of downloading pre-configured and possibly outdated OpenCore EFI folders from the net or github, you can use HackinMac Tool to generate the whole EFI folder based on the config included in the App's Database. This way, you always have the latest version of OpenCore, the config, kexts and drivers.
 
 ### Included Files and Settings
 - Base configs for Intel Desktop and High End Desktop CPUs with variations for Dell, Sony, HP and other Board/Chipsets.
@@ -69,7 +69,7 @@ Kext|Description
 ## Instructions
 
 ### 1. Generate a base EFI Folder for the CPU of your choice
-- Run OCAuxiliaryTools (OCAT)
+- Run HackinMac Tool
 - Open the **Database**
 - Double-click on a config of your choice
 - An EFI Folder will be generated and placed on your Desktop including SSDTs, Kexts, Drivers, Themes and the `config.plist`.
@@ -123,7 +123,7 @@ Although these configs are included in OCAT now, they are maintained and updated
 To manually update the config plists, do the following:
 
 - Download [**_BaseConfigs.zip**](https://github.com/5T33Z0/OC-Little-Translated/blob/main/F_Desktop_EFIs/_BaseConfigs.zip?raw=true) and extract it
-- Copy the Files to the Database Folder inside of the **OCAuxiliaryTools** App:
+- Copy the Files to the Database Folder inside of the **HackinMac Tool** App:
 	- right-click the app and select "Show package contents"
 	- browse to `/Contents/MacOS/Database/BaseConfigs/`
 	- paste the files

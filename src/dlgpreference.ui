@@ -475,7 +475,7 @@ li.checked::marker { content: &quot;\2612&quot;; }
        <item row="3" column="5">
         <widget class="QLabel" name="lblPath">
          <property name="text">
-          <string>~\.config\OCAuxiliaryTools\KextUrl.txt</string>
+          <string>~\.config\HackinMac Tool\KextUrl.txt</string>
          </property>
         </widget>
        </item>
