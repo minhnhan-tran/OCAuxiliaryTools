@@ -7525,6 +7525,7 @@ void MainWindow::init_FindResults() {
   listOfComboBoxResults.clear();
   listOfTableWidgetResults.clear();
   listOfTableWidgetHeaderResults.clear();
+  findHits_.clear();
 }
 
 void MainWindow::setPalette(QWidget* w, QColor backColor, QColor textColor) {
@@ -7536,59 +7537,38 @@ void MainWindow::setPalette(QWidget* w, QColor backColor, QColor textColor) {
 }
 
 void MainWindow::findTable(QTableWidget* t, QString text) {
+  // Hits are kept in memory (findHits_); they used to be written to one
+  // QSettings .ini file per hit and re-read on every Next/Previous.
+  const QString needle = text.trimmed().toLower();
   for (int i = 0; i < t->rowCount(); i++) {
     for (int j = 0; j < t->columnCount(); ++j) {
-      if (t->item(i, j)->text().trimmed().toLower().contains(
-              text.trimmed().toLower())) {
-        findCount++;
-        listOfTableWidgetResults.append(t);
-        listNameResults.append("2" + t->objectName());
+      QTableWidgetItem* it = t->item(i, j);
+      if (!it || !it->text().trimmed().toLower().contains(needle)) continue;
 
-        ui->listFind->addItem(t->item(i, j)->text());
+      findCount++;
+      listOfTableWidgetResults.append(t);
+      listNameResults.append("2" + t->objectName());
 
-        // 命名规则：当前位置+对象名称
-        QString name =
-            QString::number(listNameResults.count() - 1) + t->objectName();
+      ui->listFind->addItem(it->text());
 
-        QString plistPath = strConfigPath + CurrentDateTime + name + ".ini";
-        // qDebug() << plistPath;
+      // 命名规则：当前位置+对象名称
+      QString name =
+          QString::number(listNameResults.count() - 1) + t->objectName();
 
-        QFile file(plistPath);
-        if (file.exists())  // 如果文件存在，则先删除它
-          file.remove();
-
-        QSettings Reg(plistPath, QSettings::IniFormat);
-
-        Reg.setValue("row", i);
-        Reg.setValue("col", j);
-
-        if (t == ui->table_dp_add) {
-          Reg.setValue("leftTable", ui->table_dp_add0->objectName());
-          Reg.setValue("leftTableRow", ui->table_dp_add0->currentRow());
-        }
-
-        if (t == ui->table_dp_del) {
-          Reg.setValue("leftTable", ui->table_dp_del0->objectName());
-          Reg.setValue("leftTableRow", ui->table_dp_del0->currentRow());
-        }
-
-        if (t == ui->table_nv_add) {
-          Reg.setValue("leftTable", ui->table_nv_add0->objectName());
-          Reg.setValue("leftTableRow", ui->table_nv_add0->currentRow());
-        }
-
-        if (t == ui->table_nv_del) {
-          Reg.setValue("leftTable", ui->table_nv_del0->objectName());
-          Reg.setValue("leftTableRow", ui->table_nv_del0->currentRow());
-        }
-
-        if (t == ui->table_nv_ls) {
-          Reg.setValue("leftTable", ui->table_nv_ls0->objectName());
-          Reg.setValue("leftTableRow", ui->table_nv_ls0->currentRow());
-        }
-
-        IniFile.push_back(plistPath);
+      FindHit hit;
+      hit.row = i;
+      hit.col = j;
+      QTableWidget* left = nullptr;
+      if (t == ui->table_dp_add) left = ui->table_dp_add0;
+      if (t == ui->table_dp_del) left = ui->table_dp_del0;
+      if (t == ui->table_nv_add) left = ui->table_nv_add0;
+      if (t == ui->table_nv_del) left = ui->table_nv_del0;
+      if (t == ui->table_nv_ls) left = ui->table_nv_ls0;
+      if (left) {
+        hit.leftTable = left;
+        hit.leftTableRow = left->currentRow();
       }
+      findHits_.insert(name, hit);
     }
   }
 }
@@ -7674,78 +7654,54 @@ void MainWindow::goResultsCheckbox(QString objName) {
 
 void MainWindow::goResultsTable(QString objName, int index) {
   // table 2
-  bool end = false;
-  QString name = objName.mid(1, objName.length() - 1);
+  if (objName.mid(0, 1) != "2") return;
+  const QString name = objName.mid(1, objName.length() - 1);
 
-  if (objName.mid(0, 1) == "2") {
+  // Locating a table means switching through every main/sub section and
+  // collecting its child widgets; do that scan once per table and remember
+  // where it lives instead of on every Next/Previous click.
+  QHash<QString, TableLoc>& cache = tableLocCache_;
+
+  auto locate = [&](TableLoc& loc) -> bool {
+    auto it = cache.constFind(name);
+    if (it != cache.constEnd()) {
+      loc = *it;
+      return true;
+    }
     for (int i = 0; i < ui->listMain->count(); i++) {
-      if (end) break;
-
       ui->listMain->setCurrentRow(i);
       for (int j = 0; j < ui->listSub->count(); j++) {
-        if (end) break;
-
         ui->listSub->setCurrentRow(j);
-        currentTabWidget = getSubTabWidget(i, j);
-        listOfTableWidget.clear();
-        listOfTableWidget =
-            getAllTableWidget(getAllUIControls(currentTabWidget));
-        for (int k = 0; k < listOfTableWidget.count(); k++) {
-          if (listOfTableWidget.at(k)->objectName() == name) {
-            QString nameINI = QString::number(index) + name;
-
-            QString plistPath =
-                strConfigPath + CurrentDateTime + nameINI + ".ini";
-
-            QFile file(plistPath);
-            if (file.exists()) {
-              QSettings Reg(plistPath, QSettings::IniFormat);
-              int row = Reg.value("row").toInt();
-              int col = Reg.value("col").toInt();
-
-              if (Reg.value("leftTable").toString() ==
-                  ui->table_dp_add0->objectName()) {
-                ui->table_dp_add0->setCurrentCell(
-                    Reg.value("leftTableRow").toInt(), 0);
-              }
-
-              if (Reg.value("leftTable").toString() ==
-                  ui->table_dp_del0->objectName()) {
-                ui->table_dp_del0->setCurrentCell(
-                    Reg.value("leftTableRow").toInt(), 0);
-              }
-
-              if (Reg.value("leftTable").toString() ==
-                  ui->table_nv_add0->objectName()) {
-                ui->table_nv_add0->setCurrentCell(
-                    Reg.value("leftTableRow").toInt(), 0);
-              }
-
-              if (Reg.value("leftTable").toString() ==
-                  ui->table_nv_del0->objectName()) {
-                ui->table_nv_del0->setCurrentCell(
-                    Reg.value("leftTableRow").toInt(), 0);
-              }
-
-              if (Reg.value("leftTable").toString() ==
-                  ui->table_nv_ls0->objectName()) {
-                ui->table_nv_ls0->setCurrentCell(
-                    Reg.value("leftTableRow").toInt(), 0);
-              }
-
-              QTableWidget* w = (QTableWidget*)listOfTableWidget.at(k);
-
-              w->clearSelection();
-              w->setCurrentCell(row, col);
-            }
-
-            end = true;
-
-            break;
+        QWidget* tab = getSubTabWidget(i, j);
+        const QObjectList tables = getAllTableWidget(getAllUIControls(tab));
+        for (int k = 0; k < tables.count(); k++) {
+          if (tables.at(k)->objectName() == name) {
+            loc.main = i;
+            loc.sub = j;
+            loc.table = (QTableWidget*)tables.at(k);
+            loc.tab = tab;
+            cache.insert(name, loc);
+            return true;
           }
         }
       }
     }
+    return false;
+  };
+
+  TableLoc loc;
+  if (!locate(loc)) return;
+  // currentRowChanged on the lists switches the visible page
+  if (ui->listMain->currentRow() != loc.main) ui->listMain->setCurrentRow(loc.main);
+  if (ui->listSub->currentRow() != loc.sub) ui->listSub->setCurrentRow(loc.sub);
+  currentTabWidget = loc.tab;
+  listOfTableWidget = getAllTableWidget(getAllUIControls(loc.tab));
+
+  const auto hitIt = findHits_.constFind(QString::number(index) + name);
+  if (hitIt != findHits_.constEnd()) {
+    if (hitIt->leftTable) hitIt->leftTable->setCurrentCell(hitIt->leftTableRow, 0);
+    loc.table->clearSelection();
+    loc.table->setCurrentCell(hitIt->row, hitIt->col);
   }
 }
 

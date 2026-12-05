@@ -95,8 +95,18 @@ inline QIcon tinted(const QString& svg, const QColor& color) {
 // Drop-in for QIcon(":/icon/<name>.png"): "<base>0" = dark-theme variant,
 // "<base>sel" = selected variant.
 inline QIcon icon(const QString& path) {
-  if (style() != "material" || !path.startsWith(":/icon/") || !path.endsWith(".png"))
-    return QIcon(path);
+  if (style() != "material" || !path.startsWith(":/icon/") || !path.endsWith(".png")) {
+    // QIcon(path) decodes the PNG on every call and callers (list/row-change
+    // handlers, itemChanged) ask for the same few icons repeatedly; the
+    // resources never change at runtime, so cache by path. QIcon is
+    // implicitly shared, so returning copies is cheap.
+    static QHash<QString, QIcon> classicCache;
+    const auto c = classicCache.constFind(path);
+    if (c != classicCache.constEnd()) return *c;
+    const QIcon ic(path);
+    if (path.startsWith(":/")) classicCache.insert(path, ic);
+    return ic;
+  }
   QString name = path.mid(7, path.length() - 11);
   bool selected = false;
   bool darkVariant = false;

@@ -1047,6 +1047,18 @@ class MainWindow : public QMainWindow {
   void showStartPage();
   void hideStartPage();
   QAction* actionHome = nullptr;
+  struct FindHit {
+    int row = 0, col = 0;
+    QTableWidget* leftTable = nullptr;  // master table to select first (DP/NVRAM)
+    int leftTableRow = 0;
+  };
+  struct TableLoc {
+    int main = 0, sub = 0;
+    QTableWidget* table = nullptr;
+    QWidget* tab = nullptr;
+  };
+  QHash<QString, TableLoc> tableLocCache_;  // table objectName -> where it lives (goResultsTable)
+  QHash<QString, FindHit> findHits_;  // key: hit index + table objectName
   QString saveIconName_;  // icon last applied by updateIconStatus()
   QAction* actionBuildEfi = nullptr;
   QAction* actionPostCheck = nullptr;

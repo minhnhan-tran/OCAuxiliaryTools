@@ -4,6 +4,13 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.38.3] — 2026-12-05
+
+### Fixed
+- **Find is ~7-9x faster at navigating** (`SampleCustom.plist`, release build, 3 runs: Find "true" + 20 × Next **3130 ms → ~350-480 ms**; a many-hit search "a" **905 ms → ~580-640 ms**). Search hits were written to one `QSettings` `.ini` file per hit (deleted and recreated on every search) and each Next/Previous re-read one and re-scanned every main/sub section to find the table. Hits now live in memory (`findHits_`) and the table's location is cached (`tableLocCache_`). Hit counts and the selected cell after each Next/Previous are identical to 1.38.2 (checked with a probe on both builds, including hits that also select a left-hand DP/NVRAM table).
+- `IconSet::icon()` now caches classic (`QIcon(path)`) icons by resource path; the Find result list and row-change handlers asked for the same icons repeatedly and re-decoded the PNG each time.
+- Measured effect of the 1.38.1 leak fixes (200 rounds of `getDriverName` + `getVolForPartition` + `getPartitionList` + `macserial`): resident memory growth **~31 MB → ~0 KB**; wall time ~71 s → ~70 s (dominated by `diskutil`, ~0.1 s per call, which is outside the app).
+
 ## [1.38.2] — 2026-12-05
 
 ### Fixed
