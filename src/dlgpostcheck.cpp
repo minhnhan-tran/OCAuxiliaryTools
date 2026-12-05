@@ -225,6 +225,9 @@ void dlgPostCheck::finishRun() {
 }
 
 dlgPostCheck::~dlgPostCheck() {
+  // Closed while the checks were still running: pollBatch() will never fire again,
+  // so give back the wait cursor runAll() set (it would otherwise stay app-wide).
+  if (running) QApplication::restoreOverrideCursor();
   // Closing the window mid-fix must not let finished() reach a half-destroyed dialog.
   if (fixProc) {
     fixProc->disconnect(this);

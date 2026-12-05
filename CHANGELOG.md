@@ -4,6 +4,11 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.39.2] — 2026-12-05
+
+### Fixed
+- Post-Install Check: closing the window while the checks were still running left the busy (wait) cursor stuck for the whole app. `runAll()` sets it and only `pollBatch()`/`finishRun()` restored it, and the dialog's timer is gone once the dialog is destroyed. The destructor now restores it when a run is in progress. (Introduced by the 1.39.0 parallel run; the old synchronous run could not be closed mid-way.)
+
 ## [1.39.1] — 2026-12-05
 
 ### Changed
