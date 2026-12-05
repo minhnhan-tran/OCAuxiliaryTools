@@ -6239,7 +6239,8 @@ QString MainWindow::getUrl(QVariantList list) {
     QVariantMap map = list[i].toMap();
     QString fName = map["name"].toString();
 
-    if (fName.contains("OCAT_Mac.dmg")) {
+    if (fName.contains("HackinMac-Tool_Mac.dmg") ||
+        fName.contains("OCAT_Mac.dmg")) {
       macUrl = map["browser_download_url"].toString();
       macAsset = map;
     }

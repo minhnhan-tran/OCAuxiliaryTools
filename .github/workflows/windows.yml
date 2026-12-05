@@ -36,7 +36,7 @@ jobs:
     env:
       targetName: "HackinMac Tool.exe"
       VERSION: Win64
-      orgName: OCAT
+      orgName: HackinMac-Tool
       
     # 步骤
     steps:

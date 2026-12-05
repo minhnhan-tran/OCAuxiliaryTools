@@ -4,6 +4,12 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.39.3] — 2026-12-05
+
+### Changed
+- Release workflows (`.github/workflows/macos.yml`, `macos1012.yml`, `windows.yml`, `windows-mingw.yml`, `ubuntu.yml`): set `orgName` to `HackinMac-Tool` so release assets are named `HackinMac-Tool_Mac.dmg`, `HackinMac-Tool_Mac10.12.and.below.dmg`, `HackinMac-Tool-Win64.zip`, and `HackinMac-Tool-Linux-x86_64.AppImage`.
+- In-app updater (`MainWindow::getUrl`): match both `HackinMac-Tool_Mac.dmg` and the legacy `OCAT_Mac.dmg` asset name so updates keep working across the rename.
+
 ## [1.39.2] — 2026-12-05
 
 ### Fixed

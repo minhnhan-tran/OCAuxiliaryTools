@@ -32,7 +32,7 @@ jobs:
     env:
         targetName: HackinMacTool
         VERSION: Linux
-        orgName: OCAT
+        orgName: HackinMac-Tool
       
     steps:
       

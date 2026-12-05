@@ -28,7 +28,7 @@ jobs:
     env:
       targetName: "HackinMac Tool"
       VERSION: Mac
-      orgName: OCAT
+      orgName: HackinMac-Tool
       
     steps:
       - name: Install Qt
