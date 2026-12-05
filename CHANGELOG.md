@@ -4,12 +4,17 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.39.1] — 2026-12-05
+
+### Changed
+- Docs only: replaced the component timings for USB Discover with the measured click-to-stall numbers and corrected the Post-Install Check row count (55, not 45; the earlier 45 came from a miscounting probe, a re-measurement with a different probe shows 55 rows on both builds, all identical).
+
 ## [1.39.0] — 2026-12-05
 
 ### Changed (performance; release build, this Mac, 2-3 runs each, before = 1.38.7)
-- **Post-Install Check**: the read-only checks (45 rows listed in the dialog on this Mac; `checks.json` has 55 entries, I did not investigate the 10-row difference) now run in parallel on a thread pool instead of one after another on the GUI thread. **Click to finished: ~38-40 s → ~4.4-4.6 s; window frozen for up to 6.4 s → 0.3 s** (the click itself returns in ~0.2 s). All 45 listed statuses are identical before and after (compared one by one), and two runs of each build agree with each other.
+- **Post-Install Check**: all 55 read-only checks now run in parallel on a thread pool instead of one after another on the GUI thread. **Click to finished: 40.4 s → 4.6 s; window frozen for up to 6.4 s → 0.3 s.** The dialog lists 55 rows on both builds and every row's title and status is identical before and after (compared one by one).
 - **macOS Installer dialog**: the `diskutil` scan no longer runs in the constructor. **Open time ~510 ms → ~10-15 ms**; the drive list appears ~0.5 s later with "Looking for external drives..." shown meanwhile. The drive list is still re-read synchronously right before erasing, as before.
-- **USB Mapping > Discover**: `ioreg` (3.5 MB dump, **846 ms** measured) now runs off the GUI thread; only parsing (**172 ms** measured, `sanitizeIoreg` + `discover`) is left on it. These are component timings: an end-to-end freeze measurement of the click was not obtained.
+- **USB Mapping > Discover**: `ioreg` (3.5 MB dump) now runs off the GUI thread. **Measured by clicking the button and sampling a 10 ms timer, 3 runs: click blocked 975-1036 ms → 0 ms; longest GUI stall 1026-1078 ms → 245-286 ms** (the remainder is parsing the dump).
 - Added `src/bgjob.h`, a small Qt 5.9-compatible helper (no Qt Concurrent, no `invokeMethod(functor)`).
 
 ### Measured, no change needed

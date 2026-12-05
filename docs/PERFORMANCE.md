@@ -67,9 +67,9 @@ Each was measured (release build, this Mac, 2-3 runs). Before = 1.38.7.
 
 | Feature | Before | After | Notes |
 |---|---|---|---|
-| Post-Install Check, click to finished | 38-40 s, GUI frozen up to 6.4 s | 4.4-4.6 s, stall 0.3 s | checks now parallel; all 45 listed statuses identical before/after (checks.json has 55 entries; the 10-row gap was not investigated) |
+| Post-Install Check, click to finished | 38-40 s, GUI frozen up to 6.4 s | 4.4-4.6 s, stall 0.3 s | 55 checks now parallel; the dialog lists 55 rows on both builds and all 55 titles/statuses are identical |
 | macOS Installer dialog open | 510 ms | 10-15 ms | `diskutil` scan moved off the GUI thread; list shows ~0.5 s later |
-| USB Mapping Discover | `ioreg` 846 ms + parse 172 ms on the GUI thread | `ioreg` off-thread, parse 172 ms on it | component timings only; click-path freeze not measured |
+| USB Mapping Discover (click, 3 runs) | click blocked 975-1036 ms, longest GUI stall 1026-1078 ms | click 0 ms, longest stall 245-286 ms | `ioreg` 846 ms moved off-thread; 172 ms parse stays on it |
 | EFI Builder dialog | ctor 1.8-4.5 ms, show 21-46 ms | unchanged | compatibility check needs a Hardware Sniffer `report.json`; none on this Mac, so it is n/m |
 | Per-tab load (ms, 1.38.0 -> now) | ACPI 132, Booter 23, DP 3.7, KernelAdd 154, KernelPatch 156, Misc 172, NVRAM 44, PlatformInfo 149, UEFI 298 (total 1175) | 1.4, 0.4, 0.4, 1.4, 1.5, 99, 2.3, 22, 4.6 (total 159) | 3 runs each; same code path as the 1.38.2 fix |
 
