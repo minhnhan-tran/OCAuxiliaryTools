@@ -9523,6 +9523,16 @@ void MainWindow::readResultPassHash() {
   proc->deleteLater();  // allocated per click in on_btnGetPassHash
   if (proc == chkdataPassHash) chkdataPassHash = nullptr;
 
+  // on_btnGetPassHash_clicked disabled the button and set a busy progress bar;
+  // restore them on every path, including a failed/empty ocpasswordgen run.
+  struct Restore {
+    MainWindow* w;
+    ~Restore() {
+      w->ui->progressBar->setMaximum(100);
+      w->ui->btnGetPassHash->setEnabled(true);
+    }
+  } restore{this};
+
   QStringList strList = result.split("\n");
   if (strList.count() < 3) return;  // ocpasswordgen failed / printed nothing
 
@@ -9543,8 +9553,6 @@ void MainWindow::readResultPassHash() {
   ui->editDatPasswordHash->setText(strHash);
   ui->editDatPasswordSalt->setText(strSalt);
 
-  ui->progressBar->setMaximum(100);
-  ui->btnGetPassHash->setEnabled(true);
   this->repaint();
 }
 

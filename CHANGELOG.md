@@ -4,6 +4,11 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.38.6] — 2026-12-05
+
+### Fixed
+- Password hash: the bounds-check early returns added in 1.38.4 skipped the code that re-enables **Get PassHash** and resets the progress bar, so a failed or empty `ocpasswordgen` run left the button disabled and the bar spinning. Both are now restored on every path.
+
 ## [1.38.5] — 2026-12-05
 
 ### Changed
