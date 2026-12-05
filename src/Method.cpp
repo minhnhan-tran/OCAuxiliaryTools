@@ -1942,15 +1942,13 @@ QStringList Method::getVolListForPartition(QStringList listPartition) {
 
 QString Method::getVolForPartition(QString strPartition) {
   QString str, str1;
-  QTextEdit* textEdit = new QTextEdit;
-  QProcess* processDriverInfo = new QProcess;
-  processDriverInfo->start("diskutil", QStringList() << "info" << strPartition);
-  processDriverInfo->waitForFinished();
-  QString result = processDriverInfo->readAll();
-  textEdit->append(result);
-  int count = textEdit->document()->lineCount();
-  for (int j = 0; j < count; j++) {
-    QString line = getTextEditLineText(textEdit, j).trimmed();
+  QProcess processDriverInfo;
+  processDriverInfo.start("diskutil", QStringList() << "info" << strPartition);
+  processDriverInfo.waitForFinished(15000);
+  const QStringList lines =
+      QString::fromLocal8Bit(processDriverInfo.readAll()).split('\n');
+  for (int j = 0; j < lines.count(); j++) {
+    QString line = lines.at(j).trimmed();
     if (line.contains("Volume Name:")) {
       QStringList list = line.split(":");
       if (list.count() == 2) {
@@ -1970,16 +1968,14 @@ QString Method::getVolForPartition(QString strPartition) {
 }
 
 QStringList Method::getPartitionList(QString strDisk) {
-  QProcess* processDriverInfo = new QProcess;
-  processDriverInfo->start("diskutil", QStringList() << "list");
-  processDriverInfo->waitForFinished();
-  QTextEdit* textEdit = new QTextEdit;
-  QString result = processDriverInfo->readAll();
-  textEdit->append(result);
-  int count = textEdit->document()->lineCount();
+  QProcess processDriverInfo;
+  processDriverInfo.start("diskutil", QStringList() << "list");
+  processDriverInfo.waitForFinished(15000);
+  const QStringList lines =
+      QString::fromLocal8Bit(processDriverInfo.readAll()).split('\n');
   QStringList listPartition;
-  for (int i = 0; i < count; i++) {
-    QString line = getTextEditLineText(textEdit, i).trimmed();
+  for (int i = 0; i < lines.count(); i++) {
+    QString line = lines.at(i).trimmed();
     QStringList list0 = line.split(" ");
     QString str = list0.at(list0.count() - 1);
     str = str.trimmed();
@@ -1993,22 +1989,20 @@ QStringList Method::getPartitionList(QString strDisk) {
 }
 
 QString Method::getDriverName(QString strDisk) {
-  QProcess* processDriverInfo = new QProcess;
-  processDriverInfo->start("diskutil", QStringList() << "info" << strDisk);
-  processDriverInfo->waitForFinished();
+  QProcess processDriverInfo;
+  processDriverInfo.start("diskutil", QStringList() << "info" << strDisk);
+  processDriverInfo.waitForFinished(15000);
 
-  QTextEdit* textEdit = new QTextEdit;
-  QString result = processDriverInfo->readAll();
-  textEdit->append(result);
+  const QStringList lines =
+      QString::fromLocal8Bit(processDriverInfo.readAll()).split('\n');
 
   QString str0, str1;
   QStringList strList;
-  int count = textEdit->document()->lineCount();
-  for (int i = 0; i < count; i++) {
-    str0 = textEdit->document()->findBlockByNumber(i).text().trimmed();
+  for (int i = 0; i < lines.count(); i++) {
+    str0 = lines.at(i).trimmed();
     if (str0.contains("Media Name:")) {
       strList = str0.split(":");
-      if (strList.count() > 0)
+      if (strList.count() > 1)
         str1 = strList.at(1);
       else
         str1 = "";
@@ -2021,16 +2015,14 @@ QString Method::getDriverName(QString strDisk) {
 }
 
 QStringList Method::getDiskList() {
-  QProcess* processDriverInfo = new QProcess;
-  processDriverInfo->start("diskutil", QStringList() << "list");
-  processDriverInfo->waitForFinished();
-  QTextEdit* textEdit = new QTextEdit;
-  QString result = processDriverInfo->readAll();
-  textEdit->append(result);
-  int count = textEdit->document()->lineCount();
+  QProcess processDriverInfo;
+  processDriverInfo.start("diskutil", QStringList() << "list");
+  processDriverInfo.waitForFinished(15000);
+  const QStringList lines =
+      QString::fromLocal8Bit(processDriverInfo.readAll()).split('\n');
   QStringList listPartition;
-  for (int i = 0; i < count; i++) {
-    QString line = getTextEditLineText(textEdit, i).trimmed();
+  for (int i = 0; i < lines.count(); i++) {
+    QString line = lines.at(i).trimmed();
     if (line.contains("/dev/disk")) {
       QStringList list1 = line.split(" ");
       QString str_0 = list1.at(0);

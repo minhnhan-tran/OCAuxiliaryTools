@@ -1663,11 +1663,11 @@ void MainWindow::initui_PlatformInfo() {
   ui->cboxSystemProductName->addItems(pi);
 
 #ifdef Q_OS_MAC
-  QProcess* si = new QProcess;
-  si->start(userDataBaseDir + "mac/macserial", QStringList() << "-s");
-  si->waitForFinished();
+  QProcess si;
+  si.start(userDataBaseDir + "mac/macserial", QStringList() << "-s");
+  si.waitForFinished(10000);
   ui->textMacInfo->clear();
-  QString result = si->readAll();
+  QString result = si.readAll();
   ui->textMacInfo->append(result);
 #endif
 }
@@ -6649,10 +6649,10 @@ void MainWindow::resizeEvent(QResizeEvent* event) {
 }
 
 QString MainWindow::getWMIC(const QString& cmd) {
-  QProcess* p = new QProcess;
-  p->start(cmd, QStringList() << "");
-  p->waitForFinished();
-  QString result = QString::fromLocal8Bit(p->readAllStandardOutput());
+  QProcess p;
+  p.start(cmd, QStringList() << "");
+  p.waitForFinished(10000);
+  QString result = QString::fromLocal8Bit(p.readAllStandardOutput());
   QStringList list = cmd.split(" ");
   result = result.remove(list.last(), Qt::CaseInsensitive);
   result = result.replace("\r", "");
@@ -10797,11 +10797,11 @@ void MainWindow::init_AutoColumnWidth() {
 
 void MainWindow::on_editSystemSerialNumber_textChanged(const QString& arg1) {
 #ifdef Q_OS_MAC
-  QProcess* p = new QProcess;
-  p->start(userDataBaseDir + "mac/macserial", QStringList() << "-i" << arg1);
-  p->waitForFinished();
+  QProcess p;
+  p.start(userDataBaseDir + "mac/macserial", QStringList() << "-i" << arg1);
+  p.waitForFinished(10000);
   ui->textMacInfo->clear();
-  QString result = p->readAll();
+  QString result = p.readAll();
   ui->textMacInfo->append(arg1 + " :");
   ui->textMacInfo->append("");
   ui->textMacInfo->append(result);

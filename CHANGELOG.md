@@ -4,6 +4,12 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.38.1] — 2026-12-05
+
+### Fixed
+- **Leaks and hangs**: the `diskutil` helpers (`getVolForPartition`, `getPartitionList`, `getDriverName`, `getDiskList`) and the `macserial` / WMIC calls allocated a `QProcess` (and a hidden `QTextEdit`) per call and never freed them. Each Mount ESP / serial edit leaked a process object and a rich-text document. They now use stack objects, parse output with `split('\n')` instead of a `QTextEdit`, and wait with a 10-15 s timeout so a stuck child cannot freeze the UI.
+- `getDriverName` read `strList.at(1)` after checking `count() > 0`; it now checks `count() > 1`.
+
 ## [1.38.0] — 2026-12-04
 
 ### Added
