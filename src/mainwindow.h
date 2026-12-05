@@ -1047,6 +1047,7 @@ class MainWindow : public QMainWindow {
   void showStartPage();
   void hideStartPage();
   QAction* actionHome = nullptr;
+  QString saveIconName_;  // icon last applied by updateIconStatus()
   QAction* actionBuildEfi = nullptr;
   QAction* actionPostCheck = nullptr;
   QAction* actionUsbMapBtn = nullptr;

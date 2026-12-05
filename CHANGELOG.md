@@ -4,6 +4,14 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.38.2] — 2026-12-05
+
+### Fixed
+- **Opening a config is ~10x faster** (`SampleCustom.plist`, release build, 3-run average of wall time inside `openFile`: **2070 ms → ~180 ms**; widget population 1170 ms → ~145 ms, `checkFiles` 800 ms → ~15 ms).
+  - `updateIconStatus()` runs on every `itemChanged`, i.e. once per table cell while a file loads, and rebuilt the Save `QIcon` (a PNG decode from disk) each time. It now only swaps the icon when its name changes.
+  - `checkFiles()` suspends the `ResizeToContents` vertical header while it re-colours/re-labels rows (it re-measured the row on every `setItem`, ~10 ms/row) and restores it once.
+- Not changed (recorded): `macserial` still runs synchronously on a serial/model edit (~one short process, now bounded to 10 s); startup (`LastFile` open) benefits from the same fixes.
+
 ## [1.38.1] — 2026-12-05
 
 ### Fixed

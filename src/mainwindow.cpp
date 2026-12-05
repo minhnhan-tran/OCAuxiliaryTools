@@ -632,6 +632,12 @@ void MainWindow::markColor(QTableWidget* table, QString path, int col) {
   static const QIcon okIcon = [] { QIcon i; i.addFile(":/icon/green.svg", QSize(10, 10)); return i; }();
   static const QIcon badIcon = [] { QIcon i; i.addFile(":/icon/red.svg", QSize(10, 10)); return i; }();
 
+  // With wrapping on, the vertical header is ResizeToContents and re-measures
+  // the row on every setItem (~10 ms/row); suspend it and re-measure once.
+  const QHeaderView::ResizeMode vMode =
+      table->verticalHeader()->sectionResizeMode(0);
+  if (vMode == QHeaderView::ResizeToContents)
+    table->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
   table->setUpdatesEnabled(false);
   for (int i = 0; i < table->rowCount(); i++) {
     QString strFile = path + table->item(i, col)->text().trimmed();
@@ -663,6 +669,8 @@ void MainWindow::markColor(QTableWidget* table, QString path, int col) {
       if (text != old) table->setItem(i, 1, new QTableWidgetItem(text));
     }
   }
+  if (vMode == QHeaderView::ResizeToContents)
+    table->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
   table->setUpdatesEnabled(true);
 }
 
@@ -5099,7 +5107,10 @@ void MainWindow::init_ToolBarIcon() {
     if (actionUsbMapBtn) actionUsbMapBtn->setIcon(IconSet::icon(":/icon/usbmap0.png"));
     if (actionMacInstallBtn) actionMacInstallBtn->setIcon(IconSet::icon(":/icon/macosinstall0.png"));
     ui->actionOpen_Directory->setIcon(IconSet::icon(":/icon/opendir0.png"));
-    if (!isWindowModified()) ui->actionSave->setIcon(IconSet::icon(":/icon/save0.png"));
+    if (!isWindowModified()) {
+      saveIconName_.clear();  // let updateIconStatus() re-apply
+      ui->actionSave->setIcon(IconSet::icon(":/icon/save0.png"));
+    }
     if (!blOCValidateError)
       ui->actionOcvalidate->setIcon(IconSet::icon(":/icon/ov0.png"));
     ui->actionMountEsp->setIcon(IconSet::icon(":/icon/esp0.png"));
@@ -5119,7 +5130,10 @@ void MainWindow::init_ToolBarIcon() {
     if (actionUsbMapBtn) actionUsbMapBtn->setIcon(IconSet::icon(":/icon/usbmap.png"));
     if (actionMacInstallBtn) actionMacInstallBtn->setIcon(IconSet::icon(":/icon/macosinstall.png"));
     ui->actionOpen_Directory->setIcon(IconSet::icon(":/icon/opendir.png"));
-    if (!isWindowModified()) ui->actionSave->setIcon(IconSet::icon(":/icon/save.png"));
+    if (!isWindowModified()) {
+      saveIconName_.clear();  // let updateIconStatus() re-apply
+      ui->actionSave->setIcon(IconSet::icon(":/icon/save.png"));
+    }
     if (!blOCValidateError)
       ui->actionOcvalidate->setIcon(IconSet::icon(":/icon/ov.png"));
 
@@ -5250,6 +5264,7 @@ void MainWindow::init_FileMenu() {
   if (mac || osx1012) ui->actionSave->setIconVisibleInMenu(false);
   connect(ui->actionSave, &QAction::triggered, this, &MainWindow::on_btnSave);
   ui->actionSave->setShortcut(tr("ctrl+s"));
+  saveIconName_.clear();
   ui->actionSave->setIcon(IconSet::icon(":/icon/save.png"));
   ui->toolBar->addAction(ui->actionSave);
   ui->actionSave->setEnabled(false);
@@ -10207,11 +10222,13 @@ void MainWindow::on_btnAddbootArgs_clicked() {
 void MainWindow::updateStatus() { mymethod->autoTip(); }
 
 void MainWindow::updateIconStatus() {
-  if (isWindowModified()) {
-    ui->actionSave->setIcon(IconSet::icon(Theme::icon("savetip", red)));
-  } else {
-    ui->actionSave->setIcon(IconSet::icon(Theme::icon("save", red)));
-  }
+  // Called from every itemChanged/dataChanged (once per cell while a file
+  // loads); rebuilding the QIcon decodes a PNG from disk each time, so only
+  // swap it when the icon name actually changes.
+  const QString name = Theme::icon(isWindowModified() ? "savetip" : "save", red);
+  if (name == saveIconName_) return;
+  saveIconName_ = name;
+  ui->actionSave->setIcon(IconSet::icon(name));
 }
 
 void MainWindow::on_table_nv_add0_itemClicked(QTableWidgetItem* item) {
