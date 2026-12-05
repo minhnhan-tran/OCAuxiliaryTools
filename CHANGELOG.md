@@ -4,6 +4,11 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.38.5] — 2026-12-05
+
+### Changed
+- `docs/PERFORMANCE.md`: added a per-file coverage table so every non-vendored `src/**/*.cpp` is named in the audit (verified by a script comparing the source tree against the doc).
+
 ## [1.38.4] — 2026-12-05
 
 ### Fixed

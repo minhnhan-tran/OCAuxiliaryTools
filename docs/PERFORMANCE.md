@@ -61,6 +61,17 @@ Every source module under `src/` is listed. "n/m" = not measurable, with the rea
 | `efibuilder/`, `postcheck/`, `usbmap/`, `macosinstaller/` (sub-tools) | n/m: user-initiated one-shot jobs bound by disk/network, not UI-thread loops | - | reviewed |
 | `boost/`, `pugixml.cpp`, `base64.hpp` | vendored | - | not edited |
 
+## File coverage (every non-vendored `src/**/*.cpp`, checked mechanically)
+
+| File(s) | Covered by |
+|---|---|
+| `PlistDate.cpp`, `plistserializer.cpp` | Save / plist serialize row (92 ms save; date parsing only on load, inside the 5 ms parse) |
+| `dlgefibuilder.cpp`, `efibuilder/kextfetch.cpp` | `efibuilder/` sub-tools row: user-initiated, network/disk-bound (n/m) |
+| `dlgmacosinstaller.cpp`, `macosinstaller/macosdownload.cpp` | `macosinstaller/` row: user-initiated download (n/m) |
+| `dlgpostcheck.cpp` | `postcheck/` row (n/m) |
+| `dlgusbmap.cpp` | `usbmap/` row (n/m) |
+| `dlgsipcalc.cpp` | modal-dialog row: arithmetic on a few checkboxes (n/m) |
+
 ## Issue list
 
 1. Opening a config re-decoded the Save icon per cell, header re-measured per row - fixed 1.38.2.
