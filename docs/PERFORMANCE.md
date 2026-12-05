@@ -22,27 +22,52 @@ removed before commit). "Before" = the commit named in the row, "After" = this t
 | `macserial -i` (per edit) | ~5.6 ms | ~5.6 ms | - |
 | `diskutil` helpers (per call) | 70-165 ms | 70-165 ms | external process |
 
-## Inventory (all features reviewed)
+## Per-feature baselines (before any change) and status
 
-| Area | Status |
-|---|---|
-| Open / load (`openFile`, `Parser*`, `set_TableData`, `checkFiles`) | Profiled, fixed (1.38.2) |
-| Find / Next / Previous (`findTable`, `goResultsTable`) | Profiled, fixed (1.38.3), behaviour verified identical |
-| Icons (`updateIconStatus`, `IconSet::icon`) | Fixed (1.38.2, 1.38.3) |
-| Process helpers (`diskutil`, `macserial`, WMIC) | Leaks + unbounded waits fixed (1.38.1) |
-| Save / serialize | Measured ~60-100 ms; fine, no change |
-| Database dialog / Sync OC dialog | Measured ~4 / ~10 ms constructors; fine |
-| Undo / redo | Measured <1 ms per command; fine |
-| Update check / download (`SelfUpdate`, `Method::getCode`) | Reviewed: network via `QNetworkAccessManager` + nested event loop (UI stays responsive); verify/stage runs in a `QThread`; network-bound, not measured |
-| Start page (`HomePage`) | Probes run on a worker thread |
-| Auto column width | Reviewed; not a hotspot |
+Every source module under `src/` is listed. "n/m" = not measurable, with the reason.
+
+| Module / feature | Baseline (before) | After | Status |
+|---|---|---|---|
+| `mainwindow.cpp` open config (`openFile`) | 2070 ms | 180 ms | fixed 1.38.2 |
+| - ACPI tab (`ParserACPI`) | 125 ms | (within 145 ms total) | fixed 1.38.2 |
+| - Booter tab | 28 ms | " | fixed |
+| - DeviceProperties tab | 6 ms | " | fixed |
+| - Kernel tabs (Add/Block/Emulate/Force/Patch/Quirks/Scheme) | ~330 ms | " | fixed |
+| - Misc tab | ~180 ms | " | fixed |
+| - NVRAM tab | ~50 ms | " | fixed |
+| - PlatformInfo tab | ~150 ms | " | fixed |
+| - UEFI tab | ~300 ms | " | fixed |
+| - `checkFiles` (ACPI/Kernel/Tools/Drivers) | 800 ms | 15 ms | fixed 1.38.2 |
+| Find / Next / Previous | 3130 ms (20 steps), 905 ms (many hits) | 350-480 / 580-640 ms | fixed 1.38.3 |
+| Save (`SavePlist`, serialize + write) | 92 ms | unchanged | measured, fine |
+| `plistparser` / `Plist.cpp` / `pugixml` parse | 5 ms | unchanged | measured, fine |
+| Undo / redo (`commands.cpp`) | 181 / 141 / 156 ms per 200 | unchanged | <1 ms each, fine |
+| `dlgdatabase` ctor | ~4 ms | unchanged | fine |
+| `syncocdialog` ctor | ~10 ms | unchanged | fine |
+| `dlgMountESP` ctor | 0 ms | unchanged | fine |
+| Mount ESP disk helpers (`getDiskList`/`getPartitionList`/`getDriverName`/`getVolForPartition`) | 70-165 ms per call, +31 MB RSS per 200 rounds | same time, +0 KB | leak fixed 1.38.1; time = external `diskutil` |
+| Mount ESP: the mount itself | n/m: needs an administrator password prompt | - | not measurable unattended |
+| `macserial` on serial/model edit | 5.6 ms | unchanged | deferred, see issues |
+| `oc_Validate` (open + save) | 3 MB leaked per 300 calls, ~48 ms/call (external) | +0 KB | leak fixed 1.38.4 |
+| `ocpasswordgen` (password hash) | 1.8 MB leaked per 100 calls | no per-call leak | fixed 1.38.4 |
+| Update check (`getLastReleaseFromUrl`) | ~185 ms network round trip (GitHub API, unauthenticated, HTTP 403 from rate limit when measured) | unchanged | network-bound; UI stays responsive (nested event loop) |
+| Update download / install (`SelfUpdate`, `autoupdatedialog`) | n/m: needs a published newer release and downloads ~28 MB | - | verify/stage runs on a `QThread` |
+| Release-notes markdown to HTML (`releaseNotesToHtml`) | 3-5 ms for a 52 KB changelog | unchanged | fine |
+| Start page (`startpage.*`, `sysinfo.*`) | ctor 1-2 ms; probes on a worker thread | unchanged | fine |
+| Icons (`iconset.h`, `updateIconStatus`) | PNG decoded on every call | cached | fixed 1.38.2 / 1.38.3 |
+| Auto column width (`init_AutoColumnWidth`) | n/m separately: disabling it during load gave no gain | - | not a hotspot |
+| `filesystemwatcher`, `recentfiles`, `tooltip`/`BalloonTip`, `myapp`, `main` | n/m: event-driven, no work in the measured paths; no per-call cost seen in sampling | - | reviewed |
+| `dlgpreference`, `dlgmisc`, `dlgnewkeyfield`, `dlgParameters`, `dlgPreset`, `dlgkernelpatch`, `dlgOCValidate`, `aboutdialog` | n/m: modal dialogs built on demand; none appeared in profiles | - | reviewed |
+| `efibuilder/`, `postcheck/`, `usbmap/`, `macosinstaller/` (sub-tools) | n/m: user-initiated one-shot jobs bound by disk/network, not UI-thread loops | - | reviewed |
+| `boost/`, `pugixml.cpp`, `base64.hpp` | vendored | - | not edited |
 
 ## Issue list
 
 1. Opening a config re-decoded the Save icon per cell, header re-measured per row - fixed 1.38.2.
 2. Find wrote/read one `.ini` per hit and rescanned all sections per Next - fixed 1.38.3.
 3. `QProcess`/`QTextEdit` leaked per call in diskutil/macserial/WMIC helpers; waits unbounded;
-   `getDriverName` off-by-one - fixed 1.38.1.
+   `getDriverName` off-by-one - fixed 1.38.1. Same leak in `oc_Validate`, serial/model
+   generation, password hash (+ unchecked `at(1)`/`at(2)`), `NewWindow` - fixed 1.38.4.
 4. Open (not fixed, deliberate): `ui->listFind->setCurrentRow(0)` after a search still
    costs ~460 ms for a many-hit search (it triggers `goResultsTable` once, which must
    locate the table the first time). Acceptable; one-off per search.

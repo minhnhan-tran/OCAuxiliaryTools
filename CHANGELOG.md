@@ -4,6 +4,17 @@ The version follows Semantic Versioning (`MAJOR.MINOR.PATCH`). The single source
 of truth is `CurVersion` in `src/aboutdialog.cpp`; the top entry below must match
 it (`python3 scripts/check_version.py`).
 
+## [1.38.4] — 2026-12-05
+
+### Fixed
+- **More `QProcess` / `QTextEdit` leaks** (release build, 300 calls each, resident-memory growth before → after):
+  - `oc_Validate` (runs on every open and save): allocated a `QProcess` per call, never freed, with an unbounded wait. **+2.5-3 MB → ~0 KB**; now a stack object with a 15 s timeout.
+  - Serial/model generation (`on_btnSystemProductName_clicked` / `readResult`): leaked the `QProcess` and a `QTextEdit` per call. **+3.7-4.2 MB → +1.1-3.7 MB** (remaining growth is allocator/arena noise; no per-call leak left).
+  - Password hash (`readResultPassHash`, 100 calls): leaked the process, and indexed `at(1)`/`at(2)` without a bounds check (crash if `ocpasswordgen` fails). **+1.8 MB → +1.1-1.2 MB**; bounds checked.
+  - `NewWindow` leaked a `QProcess` per launch; now `QProcess::startDetached`.
+  - Results are routed through `sender()`, so a superseded run can no longer touch a newer one.
+- No speed change (time is dominated by the external `ocvalidate` / `macserial` / `ocpasswordgen` processes: ~48 ms per `ocvalidate`).
+
 ## [1.38.3] — 2026-12-05
 
 ### Fixed

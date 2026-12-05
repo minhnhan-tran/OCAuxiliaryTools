@@ -3953,12 +3953,19 @@ void MainWindow::on_cboxSystemProductName_currentIndexChanged(
 }
 
 void MainWindow::readResult() {
-  QTextEdit* textMacInfo = new QTextEdit;
-  textMacInfo->clear();
-  QString result = gs->readAll();
-  textMacInfo->append(result);
-  // 取第三行的数据，第一行留给提示用
-  QString str = textMacInfo->document()->findBlockByNumber(2).text().trimmed();
+  // Use the sender, not the member: a superseded process emits finished()
+  // from its destructor (killing it) after `gs` already points elsewhere.
+  QProcess* proc = qobject_cast<QProcess*>(sender());
+  if (!proc) return;
+  if (proc != gs) {  // stale run that was replaced; its result is not wanted
+    proc->deleteLater();
+    return;
+  }
+  QString result = proc->readAll();
+  proc->deleteLater();
+  gs = nullptr;
+  // 取第三行的数据，第一行留给提示用 (was parsed through a leaked QTextEdit)
+  QString str = result.split('\n').value(2).trimmed();
 
   QString str1, str2;
   for (int i = 0; i < str.count(); i++) {
@@ -3982,6 +3989,10 @@ void MainWindow::readResult() {
 void MainWindow::on_btnSystemProductName_clicked() {
   QString arg1 = ui->cboxSystemProductName->currentText();
   if (!loading && arg1 != "") {
+    if (gs) {  // a previous run still pending: only the newest result is used
+      gs->disconnect(this);
+      gs->deleteLater();
+    }
     gs = new QProcess;
 
     QString str = getSystemProductName(arg1);
@@ -7177,9 +7188,8 @@ void MainWindow::on_actionNewWindow_triggered() {
   QStringList arguments;
   QString fn = "";
   arguments << fn;
-  QProcess* process = new QProcess;
-  process->setEnvironment(process->environment());
-  process->start(path, arguments);
+  // Detached: the child must outlive us, and a heap QProcess here was never freed.
+  QProcess::startDetached(path, arguments);
 }
 
 QObjectList MainWindow::getAllUIControls(QObject* parent) {
@@ -9507,13 +9517,19 @@ void MainWindow::on_btnGetPassHash_clicked() {
 }
 
 void MainWindow::readResultPassHash() {
-  QString result = chkdataPassHash->readAll();
+  QProcess* proc = qobject_cast<QProcess*>(sender());
+  if (!proc) return;
+  QString result = proc->readAll();
+  proc->deleteLater();  // allocated per click in on_btnGetPassHash
+  if (proc == chkdataPassHash) chkdataPassHash = nullptr;
 
   QStringList strList = result.split("\n");
+  if (strList.count() < 3) return;  // ocpasswordgen failed / printed nothing
 
   QStringList strHashList, strSaltList;
   strHashList = strList.at(1).split(":");
   strSaltList = strList.at(2).split(":");
+  if (strHashList.count() < 2 || strSaltList.count() < 2) return;
 
   QString strHash, strSalt;
   strHash = strHashList.at(1);
@@ -9614,26 +9630,26 @@ void MainWindow::on_actionDatabase_triggered() {
 }
 
 void MainWindow::oc_Validate(bool show) {
-  chkdata = new QProcess;
+  QProcess chkdata;  // was `new QProcess` per call and never freed
 
 #ifdef Q_OS_WIN32
-  chkdata->start(userDataBaseDir + "win/ocvalidate.exe", QStringList()
+  chkdata.start(userDataBaseDir + "win/ocvalidate.exe", QStringList()
                                                              << SaveFileName);
 #endif
 
 #ifdef Q_OS_LINUX
-  chkdata->start(userDataBaseDir + "linux/ocvalidate", QStringList()
+  chkdata.start(userDataBaseDir + "linux/ocvalidate", QStringList()
                                                            << SaveFileName);
 #endif
 
 #ifdef Q_OS_MAC
-  chkdata->start(userDataBaseDir + "mac/ocvalidate", QStringList()
+  chkdata.start(userDataBaseDir + "mac/ocvalidate", QStringList()
                                                          << SaveFileName);
 #endif
 
-  chkdata->waitForFinished();
+  chkdata.waitForFinished(15000);
   QString result =
-      QString::fromLocal8Bit(chkdata->readAll());  // 与保存文件的格式一致
+      QString::fromLocal8Bit(chkdata.readAll());  // 与保存文件的格式一致
   QString str;
   QString strMsg;
   ui->lblOCVTip->setFixedHeight(16);

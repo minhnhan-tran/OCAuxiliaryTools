@@ -1085,10 +1085,10 @@ class MainWindow : public QMainWindow {
 
   QString getSystemProductName(QString arg1);
 
-  QProcess* gs;
+  QProcess* gs = nullptr;
   QProcess* di;
   QProcess* chkdata;
-  QProcess* chkdataPassHash;
+  QProcess* chkdataPassHash = nullptr;
   QVector<QString> IniFile;
 
   QVector<int> textColorInt;
