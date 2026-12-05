@@ -40,6 +40,7 @@ class dlgUsbMap : public QDialog {
   UsbMap::ControllerList list;
   QString smbios;
   bool filling = false;
+  bool discovering_ = false;
 };
 
 #endif

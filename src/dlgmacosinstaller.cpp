@@ -2,6 +2,8 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QPointer>
+#include "bgjob.h"
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGridLayout>
@@ -205,11 +207,23 @@ void dlgMacOSInstaller::browseInstaller() {
 }
 
 void dlgMacOSInstaller::refreshDisks() {
+  // `diskutil` takes ~0.5 s; running it in the constructor delayed the window every time.
+  lblDisk->setText(tr("Looking for external drives..."));
+  const int seq = ++diskScanSeq_;
+  QPointer<dlgMacOSInstaller> self(this);
+  Bg::run([self, seq] {
+    QStringList skipped;
+    QString err;
+    const QList<Disk> disks = listExternalDisks(&skipped, &err);
+    Bg::toGui([self, seq, disks, skipped, err] {
+      if (self && seq == self->diskScanSeq_) self->applyDisks(disks, skipped, err);
+    });
+  });
+}
+
+void dlgMacOSInstaller::applyDisks(const QList<Disk>& disks, const QStringList& skipped, const QString& err) {
   cboDisk->blockSignals(true);
   cboDisk->clear();
-  QStringList skipped;
-  QString err;
-  const QList<Disk> disks = listExternalDisks(&skipped, &err);
   for (const Disk& d : disks) {
     cboDisk->addItem(QString("%1  -  %2  %3 (%4)").arg(d.id, d.name.isEmpty() ? tr("Untitled") : d.name, gb(d.size), d.bus), d.id);
     const int i = cboDisk->count() - 1;

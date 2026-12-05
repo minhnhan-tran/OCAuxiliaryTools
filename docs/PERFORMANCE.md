@@ -57,9 +57,40 @@ Every source module under `src/` is listed. "n/m" = not measurable, with the rea
 | Icons (`iconset.h`, `updateIconStatus`) | PNG decoded on every call | cached | fixed 1.38.2 / 1.38.3 |
 | Auto column width (`init_AutoColumnWidth`) | n/m separately: disabling it during load gave no gain | - | not a hotspot |
 | `filesystemwatcher`, `recentfiles`, `tooltip`/`BalloonTip`, `myapp`, `main` | n/m: event-driven, no work in the measured paths; no per-call cost seen in sampling | - | reviewed |
-| `dlgpreference`, `dlgmisc`, `dlgnewkeyfield`, `dlgParameters`, `dlgPreset`, `dlgkernelpatch`, `dlgOCValidate`, `aboutdialog` | n/m: modal dialogs built on demand; none appeared in profiles | - | reviewed |
-| `efibuilder/`, `postcheck/`, `usbmap/`, `macosinstaller/` (sub-tools) | n/m: user-initiated one-shot jobs bound by disk/network, not UI-thread loops | - | reviewed |
+| `dlgpreference`, `dlgmisc`, `dlgnewkeyfield`, `dlgParameters`, `dlgPreset`, `dlgkernelpatch`, `dlgOCValidate`, `aboutdialog` | ctor 0.1-15 ms, show 8-56 ms (table below) | unchanged | measured, fine |
+| `efibuilder/`, `postcheck/`, `usbmap/`, `macosinstaller/` (sub-tools) | measured, see the 1.39.0 table below | - | postcheck, macosinstaller, usbmap fixed in 1.39.0; efibuilder n/m (no Hardware Sniffer report) |
 | `boost/`, `pugixml.cpp`, `base64.hpp` | vendored | - | not edited |
+
+## 1.39.0 follow-up: the features that were only "reviewed"
+
+Each was measured (release build, this Mac, 2-3 runs). Before = 1.38.7.
+
+| Feature | Before | After | Notes |
+|---|---|---|---|
+| Post-Install Check, click to finished | 38-40 s, GUI frozen up to 6.4 s | 4.4-4.6 s, stall 0.3 s | checks now parallel; all 45 listed statuses identical before/after (checks.json has 55 entries; the 10-row gap was not investigated) |
+| macOS Installer dialog open | 510 ms | 10-15 ms | `diskutil` scan moved off the GUI thread; list shows ~0.5 s later |
+| USB Mapping Discover | `ioreg` 846 ms + parse 172 ms on the GUI thread | `ioreg` off-thread, parse 172 ms on it | component timings only; click-path freeze not measured |
+| EFI Builder dialog | ctor 1.8-4.5 ms, show 21-46 ms | unchanged | compatibility check needs a Hardware Sniffer `report.json`; none on this Mac, so it is n/m |
+| Per-tab load (ms, 1.38.0 -> now) | ACPI 132, Booter 23, DP 3.7, KernelAdd 154, KernelPatch 156, Misc 172, NVRAM 44, PlatformInfo 149, UEFI 298 (total 1175) | 1.4, 0.4, 0.4, 1.4, 1.5, 99, 2.3, 22, 4.6 (total 159) | 3 runs each; same code path as the 1.38.2 fix |
+
+Dialogs constructed and shown (3 runs, ms): 
+
+| Dialog | ctor + show |
+|---|---|
+| `dlgPreference` |  6.1-15.5 ms + 33-44 ms |
+| `dlgMisc` |  2.3-2.5 ms + 30-48 ms |
+| `dlgNewKeyField` |  0.3-0.4 ms + 17-18 ms |
+| `dlgPreset` |  0.3-0.6 ms + 17-56 ms |
+| `dlgKernelPatch` |  0.3-0.4 ms + 8-50 ms |
+| `dlgOCValidate` |  0.5-1.1 ms + 11-31 ms |
+| `dlgParameters` |  1.0-1.3 ms + 26-50 ms |
+| `aboutDialog` |  0.1-0.3 ms + 13-28 ms |
+| `dlgDatabase` |  3.7-4.0 ms + 15-46 ms |
+| `dlgMountESP` |  0.3-0.7 ms + 8-45 ms |
+| `dlgSipCalc` |  0.7-1.6 ms + 28-45 ms |
+| `dlgEfiBuilder` |  1.8-4.5 ms + 21-46 ms |
+| `dlgPostCheck` |  6.8-7.1 ms + 17-63 ms |
+| `dlgUsbMap` |  1.2-2.7 ms + 30-49 ms |
 
 ## File coverage (every non-vendored `src/**/*.cpp`, checked mechanically)
 

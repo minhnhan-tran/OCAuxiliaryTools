@@ -10,7 +10,9 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QMessageBox>
+#include <QPointer>
 #include <QProcess>
+#include "bgjob.h"
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -285,16 +287,29 @@ void dlgUsbMap::applyDiscovery(const QString& text) {
 }
 
 void dlgUsbMap::discoverFromIoreg() {
-  QProcess p;
+  // ioreg dumps ~3.5 MB and takes ~0.8 s; keep the window responsive meanwhile.
+  if (discovering_) return;
+  discovering_ = true;
+  btnDiscover->setEnabled(false);
   QApplication::setOverrideCursor(Qt::WaitCursor);
-  p.start("/usr/sbin/ioreg", QStringList() << "-l" << "-p" << "IOService" << "-w0");
-  const bool ok = p.waitForFinished(120000) && p.exitCode() == 0;
-  QApplication::restoreOverrideCursor();
-  if (!ok) {
-    QMessageBox::warning(this, tr("USB Mapping"), tr("ioreg could not be run or took too long."));
-    return;
-  }
-  applyDiscovery(QString::fromUtf8(p.readAllStandardOutput()));
+  QPointer<dlgUsbMap> self(this);
+  Bg::run([self] {
+    QProcess p;
+    p.start("/usr/sbin/ioreg", QStringList() << "-l" << "-p" << "IOService" << "-w0");
+    const bool ok = p.waitForFinished(120000) && p.exitCode() == 0;
+    const QString text = ok ? QString::fromUtf8(p.readAllStandardOutput()) : QString();
+    Bg::toGui([self, ok, text] {
+      QApplication::restoreOverrideCursor();
+      if (!self) return;
+      self->discovering_ = false;
+      self->btnDiscover->setEnabled(true);
+      if (!ok) {
+        QMessageBox::warning(self, tr("USB Mapping"), tr("ioreg could not be run or took too long."));
+        return;
+      }
+      self->applyDiscovery(text);
+    });
+  });
 }
 
 void dlgUsbMap::loadDump() {

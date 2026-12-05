@@ -126,6 +126,7 @@ HEADERS += \
     src/dlgmacosinstaller.h \
     src/dlgsipcalc.h \
     src/startpage.h \
+    src/bgjob.h \
     src/selfupdate.h \
     src/sysinfo.h \
     src/macosinstaller/macosinstaller.h \

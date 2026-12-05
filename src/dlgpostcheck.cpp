@@ -1,5 +1,11 @@
 #include "dlgpostcheck.h"
 
+#include <atomic>
+#include <memory>
+#include <vector>
+
+#include "bgjob.h"
+
 #include <QApplication>
 #include <QClipboard>
 #include <QDesktopServices>
@@ -118,6 +124,14 @@ void dlgPostCheck::setStatus(QTreeWidgetItem* it, const Result& r) {
   it->setForeground(1, c);
 }
 
+struct dlgPostCheck::Batch {
+  std::vector<PostCheck::Result> res;
+  std::vector<char> applied;  // GUI thread only
+  std::unique_ptr<std::atomic<int>[]> done;
+  int total = 0;
+  int appliedCount = 0;
+};
+
 void dlgPostCheck::runAll() {
   if (running) return;
   running = true;
@@ -146,22 +160,62 @@ void dlgPostCheck::runAll() {
     }
   }
 
-  int n = 0, total = results.size();
-  for (int g = 0; g < tree->topLevelItemCount(); ++g) {
-    QTreeWidgetItem* grp = tree->topLevelItem(g);
-    for (int c = 0; c < grp->childCount(); ++c) {
-      QTreeWidgetItem* it = grp->child(c);
-      const int idx = it->data(0, Qt::UserRole).toInt();
-      summary->setText(tr("Running %1 of %2: %3").arg(++n).arg(total).arg(results[idx].check.title));
-      it->setText(1, tr("running..."));
-      QApplication::processEvents();
-      if (!isVisible()) break;  // dialog was closed while running
-      results[idx] = runCheck(results[idx].check, ctx);
-      setStatus(it, results[idx]);
-    }
+  // The 55 checks are independent read-only shell commands (the slowest wait on
+  // IOKit / the network), so run them in parallel off the GUI thread instead of
+  // one after another with the window frozen between events.
+  const int total = results.size();
+  batch_ = QSharedPointer<Batch>::create();
+  batch_->res.assign(results.begin(), results.end());
+  batch_->applied.assign(total, 0);
+  batch_->done.reset(new std::atomic<int>[total]());
+  batch_->total = total;
+  QThreadPool::globalInstance()->setMaxThreadCount(qMax(QThreadPool::globalInstance()->maxThreadCount(), 8));
+  for (int idx = 0; idx < total; ++idx) {
+    if (QTreeWidgetItem* it = itemFor(idx)) it->setText(1, tr("running..."));
+    const PostCheck::Check chk = results[idx].check;
+    const PostCheck::Context cx = ctx;
+    QSharedPointer<Batch> b = batch_;
+    Bg::run([b, idx, chk, cx] {
+      b->res[idx] = runCheck(chk, cx);
+      b->done[idx].store(1);
+    });
   }
-  QApplication::restoreOverrideCursor();
+  summary->setText(tr("Running %1 checks...").arg(total));
+  if (!pollTimer_) {
+    pollTimer_ = new QTimer(this);
+    pollTimer_->setInterval(40);
+    connect(pollTimer_, &QTimer::timeout, this, &dlgPostCheck::pollBatch);
+  }
+  pollTimer_->start();
+}
 
+void dlgPostCheck::pollBatch() {
+  if (!batch_) { pollTimer_->stop(); return; }
+  if (!isVisible()) {  // dialog was closed while running; workers finish on their own
+    pollTimer_->stop();
+    batch_.clear();
+    QApplication::restoreOverrideCursor();
+    running = false;
+    return;
+  }
+  for (int idx = 0; idx < batch_->total; ++idx) {
+    if (batch_->applied[idx] || !batch_->done[idx].load()) continue;
+    batch_->applied[idx] = 1;
+    ++batch_->appliedCount;
+    results[idx] = batch_->res[idx];
+    if (QTreeWidgetItem* it = itemFor(idx)) setStatus(it, results[idx]);
+  }
+  if (batch_->appliedCount < batch_->total) {
+    summary->setText(tr("Running %1 of %2 checks...").arg(batch_->appliedCount).arg(batch_->total));
+    return;
+  }
+  pollTimer_->stop();
+  batch_.clear();
+  finishRun();
+}
+
+void dlgPostCheck::finishRun() {
+  QApplication::restoreOverrideCursor();
   refreshSummary();
   running = false;
   btnRun->setText(tr("Re-run checks"));

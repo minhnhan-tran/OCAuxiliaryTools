@@ -4,6 +4,8 @@
 #include <QDialog>
 #include <QHash>
 #include <QPointer>
+#include <QSharedPointer>
+#include <QTimer>
 #include <QProcess>
 #include <QLineEdit>
 #include <QLabel>
@@ -50,6 +52,13 @@ class dlgPostCheck : public QDialog {
   QHash<int, QString> fixMsg;  // result index -> outcome of a fix run here
   bool fixBusy = false;
   QPointer<QProcess> fixProc;  // fix still running, stopped if the window closes
+
+  // Checks run on a thread pool; results are collected by pollBatch() on the GUI thread.
+  struct Batch;
+  QSharedPointer<Batch> batch_;
+  QTimer* pollTimer_ = nullptr;
+  void pollBatch();
+  void finishRun();
 };
 
 #endif

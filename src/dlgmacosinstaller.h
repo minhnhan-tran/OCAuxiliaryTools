@@ -24,7 +24,8 @@ class dlgMacOSInstaller : public QDialog {
 
  private:
   void refreshInstallers();
-  void refreshDisks();
+  void refreshDisks();  // starts a background scan; applyDisks() fills the UI
+  void applyDisks(const QList<MacInstaller::Disk>& disks, const QStringList& skipped, const QString& err);
   void fetchAppleList();
   void browseInstaller();
   void browseEfi();
@@ -40,6 +41,7 @@ class dlgMacOSInstaller : public QDialog {
   QString currentInstaller() const;
   bool currentDisk(MacInstaller::Disk* d) const;
 
+  int diskScanSeq_ = 0;  // newest scan wins; a stale result is dropped
   QComboBox *cboInstaller, *cboApple, *cboDisk;
   QLabel *lblInstaller, *lblDisk, *lblEfi, *lblApple;
   QCheckBox* chkEfi;
